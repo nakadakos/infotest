@@ -15,6 +15,8 @@ Targets: registrations open by **Sun 29 Nov**, everything else done by **Sun 6 D
 - One branch per task, like `a1-events` or `b5-closed-screen`. Open a pull request when it's done and I'll review and merge.
 - Check it on your phone before you open the PR.
 - `main.js` and `style.css` are shared. Stay inside the part your task is about, and pull `main` often.
+- Don't commit big design files. The PSD is already in `.gitignore`, keep it that way.
+- The page has hidden stuff (coins, a cheat code, the bonus game in the FAQ). Make sure your change didn't break it.
 - Stuck for more than an hour? Message me, don't sit on it.
 
 ## Track A: content
@@ -73,7 +75,7 @@ In your test sheet, set up what the coordinators will need: a Paid checkbox colu
 
 ## Both of you, at the end
 
-Test each other's work on real phones, ideally one Android and one iPhone. Every link, every button, the form, the countdown, the bonus game. Open a GitHub issue for each bug you find.
+Test each other's work on real phones, ideally one Android and one iPhone. Every link, every button, the form, the countdown, the coins and the bonus game. Open a GitHub issue for each bug you find.
 
 ## Only if there's time
 
