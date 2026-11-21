@@ -1,0 +1,13 @@
+// Cloudflare config: serves the static site in ./site (nothing else is uploaded,
+// so the big PSD and source art in design/ stay on your machine).
+//
+//   npx wrangler deploy
+//
+{
+  "name": "infofest-2026",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}

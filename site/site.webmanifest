@@ -1,0 +1,13 @@
+{
+  "name": "InfoFest 2026",
+  "short_name": "InfoFest",
+  "description": "The arcade-themed tech fest of Goa Business School, Goa University.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#170630",
+  "theme_color": "#170630",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

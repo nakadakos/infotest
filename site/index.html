@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>InfoFest 2026 — Code. Connect. Create.</title>
+  <meta name="description" content="InfoFest 2026 is the arcade-themed tech fest of Goa Business School, Goa University. Hackathon, Capture the Flag, code battles and more — December 2026.">
+  <meta name="theme-color" content="#170630">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="InfoFest 2026 — Code. Connect. Create.">
+  <meta property="og:description" content="The arcade-themed tech fest of Goa Business School, Goa University. Press start.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Adds .js/.is-booting before first paint; the timeout is a safety net so the
+       hero can never stay hidden if the main script fails to load. -->
+  <script>
+    (function (d) {
+      d.classList.add('js', 'is-booting');
+      window.__bootFallback = setTimeout(function () { d.classList.remove('is-booting'); d.classList.add('is-live'); }, 5000);
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/img/wordmark-1200.webp" imagesrcset="assets/img/wordmark-1200.webp 1200w, assets/img/wordmark-2400.webp 2400w" imagesizes="(min-width: 900px) 1040px, 94vw">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="sky" aria-hidden="true"><i></i></div>
+
+  <!-- ============================ HUD ============================ -->
+  <header class="hud" id="hud">
+    <a class="hud-brand" href="#top" aria-label="InfoFest 2026, back to top">
+      <img src="assets/img/logo-if-160.webp" width="128" height="160" alt="">
+      <span>INFOFEST<b>'26</b></span>
+    </a>
+
+    <nav class="hud-nav" aria-label="Primary">
+      <a href="#about">How to play</a>
+      <a href="#events">Events</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#team">Crew</a>
+      <a href="#venue">Venue</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="hud-stats">
+      <div class="hud-score" title="Explore the site to score">
+        <span>1UP</span><b id="score">000000</b>
+      </div>
+      <div class="hud-coins" title="Coins collected">
+        <i class="coin-ico" aria-hidden="true"></i><b><span id="coin-n">0</span>/<span id="coin-max">8</span></b>
+      </div>
+      <button class="hud-btn" id="sfx" type="button" aria-pressed="false" aria-label="Sound effects">
+        <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11"/></svg>
+        <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z M17 9.5l5 5 M22 9.5l-5 5"/></svg>
+      </button>
+      <a class="btn btn-sm hud-cta" href="#register">Register</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" id="top" data-stage="00" data-name="Title screen">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-fade" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <p class="hero-kicker"><i></i><span id="hero-host">Goa Business School · Goa University</span><i></i></p>
+
+        <div class="hero-trophy" aria-hidden="true">
+          <img src="assets/img/logo-if-640.webp" width="512" height="640" alt="" decoding="async">
+        </div>
+
+        <h1 class="wm" aria-label="InfoFest 2026">
+          <img class="wm-img" alt="" width="2400" height="694" fetchpriority="high"
+               src="assets/img/wordmark-1200.webp"
+               srcset="assets/img/wordmark-1200.webp 1200w, assets/img/wordmark-2400.webp 2400w"
+               sizes="(min-width: 900px) 1040px, 94vw">
+          <span class="wm-shine" aria-hidden="true"></span>
+          <button class="wm-pac" type="button" id="pac" aria-label="Chomp!">
+            <img alt="" width="379" height="442"
+                 src="assets/img/pac-1200.webp"
+                 srcset="assets/img/pac-1200.webp 189w, assets/img/pac-2400.webp 379w"
+                 sizes="(min-width: 900px) 165px, 15vw">
+          </button>
+          <i class="spark" style="--x:13.1%;--y:41.8%;--d:.1s"></i>
+          <i class="spark" style="--x:36.6%;--y:39.6%;--d:1.3s;--k:#9fe8ff"></i>
+          <i class="spark" style="--x:3.5%;--y:82.6%;--d:2.1s;--k:#ffb3e0"></i>
+          <i class="spark" style="--x:26.7%;--y:86.9%;--d:.7s;--k:#ffb3e0"></i>
+          <i class="spark" style="--x:64%;--y:43.2%;--d:1.8s;--k:#9fe8ff"></i>
+          <i class="spark" style="--x:82%;--y:39.2%;--d:.4s;--k:#ffb3e0"></i>
+          <i class="spark" style="--x:73%;--y:77.4%;--d:2.6s;--k:#ffb3e0"></i>
+          <i class="spark" style="--x:97.3%;--y:49.7%;--d:1.1s;--k:#9fe8ff"></i>
+        </h1>
+
+        <div class="hero-year" aria-hidden="true"><i></i><span>2026</span><i></i></div>
+
+        <p class="hero-tag"><b>Code.</b> <b>Connect.</b> <b>Create.</b></p>
+        <p class="hero-sub">Where ideas level up</p>
+
+        <div class="hero-cta">
+          <a class="btn btn-start" href="#register"><span class="btn-arrow" aria-hidden="true"></span>Press Start</a>
+          <a class="btn btn-ghost" href="#events">Select game</a>
+        </div>
+
+        <div class="cd" id="countdown" role="timer" aria-label="Countdown to InfoFest 2026">
+          <p class="cd-label"><span id="cd-label">Game starts in</span></p>
+          <div class="cd-row">
+            <div class="cd-tile"><b data-cd="d">00</b><span>Days</span></div>
+            <i class="cd-sep" aria-hidden="true"></i>
+            <div class="cd-tile"><b data-cd="h">00</b><span>Hrs</span></div>
+            <i class="cd-sep" aria-hidden="true"></i>
+            <div class="cd-tile"><b data-cd="m">00</b><span>Min</span></div>
+            <i class="cd-sep" aria-hidden="true"></i>
+            <div class="cd-tile"><b data-cd="s">00</b><span>Sec</span></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="coin" type="button" data-coin="hero" style="--cx:11%;--cy:27%" aria-label="Collect coin"></button>
+    </section>
+
+    <!-- ticker -->
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="stage about" id="about" data-stage="01" data-name="How to play">
+      <span class="stage-num" aria-hidden="true">01</span>
+      <button class="coin" type="button" data-coin="about" style="--cx:88%;--cy:42px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Stage 01</p>
+          <h2 class="px-title"><span data-text="How to play">How to play</span></h2>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-art" data-rv>
+            <div class="sticker" id="sticker">
+              <span class="sticker-glow" aria-hidden="true"></span>
+              <img src="assets/img/logo-if-640.webp" srcset="assets/img/logo-if-640.webp 512w, assets/img/logo-if-1100.webp 880w" sizes="(min-width: 900px) 420px, 60vw" width="880" height="1100" alt="InfoFest 2026 logo: the letters I and F standing on a game controller" loading="lazy" decoding="async">
+              <span class="orbit o1" aria-hidden="true"></span>
+              <span class="orbit o2" aria-hidden="true"></span>
+              <span class="orbit o3" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="about-copy">
+            <p class="lead" data-rv>
+              <strong>InfoFest 2026</strong> is the tech fest of Goa Business School, rebooted as an arcade.
+              Two days of hackathons, capture-the-flag, code battles and late-night builds at Goa University.
+            </p>
+            <p class="lead-2" data-rv>Bring your squad, pick your game, chase the high score.</p>
+
+            <ol class="howto">
+              <li class="howto-step" data-rv style="--c:var(--yellow)">
+                <span class="howto-n">1</span>
+                <i class="howto-ico" data-sprite="coin0"></i>
+                <div><h3>Insert coin</h3><p>Register online. One form, pick your events, done in a minute.</p></div>
+              </li>
+              <li class="howto-step" data-rv style="--c:var(--hot)">
+                <span class="howto-n">2</span>
+                <i class="howto-ico" data-sprite="joystick"></i>
+                <div><h3>Select your game</h3><p>Hackathon, CTF, code combat — play one or stack a few.</p></div>
+              </li>
+              <li class="howto-step" data-rv style="--c:var(--cyan-hi)">
+                <span class="howto-n">3</span>
+                <i class="howto-ico" data-sprite="trophy"></i>
+                <div><h3>Play to win</h3><p>Show up, compete, and put your name on the high-score table.</p></div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <ul class="stats" id="stats"></ul>
+      </div>
+    </section>
+
+    <!-- ============================ EVENTS ============================ -->
+    <section class="stage events" id="events" data-stage="02" data-name="Select your game">
+      <span class="stage-num" aria-hidden="true">02</span>
+      <button class="coin" type="button" data-coin="events" style="--cx:9%;--cy:54px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Stage 02</p>
+          <h2 class="px-title"><span data-text="Select your game">Select your game</span></h2>
+          <p class="stage-sub">Tap a tile. Every event is a different game — pick the one you can beat.</p>
+        </header>
+
+        <div class="select" data-rv>
+          <div class="select-grid" id="ev-grid" role="listbox" aria-label="Events"></div>
+          <div class="select-screen frame" id="ev-screen" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SCHEDULE ============================ -->
+    <section class="stage schedule" id="schedule" data-stage="03" data-name="Stage map">
+      <span class="stage-num" aria-hidden="true">03</span>
+      <button class="coin" type="button" data-coin="schedule" style="--cx:90%;--cy:60px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Stage 03</p>
+          <h2 class="px-title"><span data-text="Stage map">Stage map</span></h2>
+          <p class="stage-sub">Two worlds, back to back. Plan your run.</p>
+        </header>
+
+        <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Days"></div>
+        <div class="days" id="days"></div>
+      </div>
+    </section>
+
+    <!-- ============================ TEAM ============================ -->
+    <section class="stage team" id="team" data-stage="04" data-name="The crew">
+      <span class="stage-num" aria-hidden="true">04</span>
+      <button class="coin" type="button" data-coin="team" style="--cx:8%;--cy:46px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Stage 04</p>
+          <h2 class="px-title"><span data-text="The crew">The crew</span></h2>
+          <p class="stage-sub">The players running the machine.</p>
+        </header>
+        <div id="crew"></div>
+      </div>
+    </section>
+
+    <!-- ============================ VENUE ============================ -->
+    <section class="stage venue" id="venue" data-stage="05" data-name="World map">
+      <span class="stage-num" aria-hidden="true">05</span>
+      <button class="coin" type="button" data-coin="venue" style="--cx:91%;--cy:50px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Stage 05</p>
+          <h2 class="px-title"><span data-text="World map">World map</span></h2>
+          <p class="stage-sub">Where the cabinet is plugged in.</p>
+        </header>
+
+        <div class="venue-grid">
+          <div class="radar frame" id="radar" data-rv>
+            <p class="radar-top"><span><i class="blip"></i>Target locked</span><span id="venue-coords"></span></p>
+            <div class="radar-screen">
+              <div class="radar-map" id="radar-map"></div>
+              <div class="radar-fx" aria-hidden="true"><i class="radar-sweep"></i><i class="radar-pin"></i></div>
+              <button class="radar-unlock" id="radar-unlock" type="button">Tap to explore map</button>
+            </div>
+          </div>
+
+          <div class="venue-card" data-rv>
+            <p class="venue-eyebrow">Stage location</p>
+            <h3 id="venue-name"></h3>
+            <address id="venue-lines"></address>
+            <a class="btn" id="venue-link" target="_blank" rel="noopener">Get directions</a>
+            <h4 class="warp-title">Fast travel</h4>
+            <ul class="warp" id="venue-warps"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ticker 2 -->
+    <div class="ticker ticker-alt" aria-hidden="true"><div class="ticker-track" id="ticker2"></div></div>
+
+    <!-- ============================ REGISTER ============================ -->
+    <section class="stage register" id="register" data-stage="06" data-name="Insert coin">
+      <span class="stage-num" aria-hidden="true">06</span>
+      <button class="coin" type="button" data-coin="register" style="--cx:8%;--cy:58px" aria-label="Collect coin"></button>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Final stage</p>
+          <h2 class="px-title"><span data-text="Insert coin">Insert coin</span></h2>
+          <p class="stage-sub">New player? Enter your name on the board.</p>
+        </header>
+
+        <div class="reg frame" data-rv>
+          <div class="reg-top" aria-hidden="true">
+            <span>New game</span><span class="reg-credit">Credit <b>01</b></span>
+          </div>
+
+          <form class="reg-form" id="reg-form" novalidate>
+            <div class="f-row">
+              <label class="f"><span>Player name</span>
+                <input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your full name"></label>
+              <label class="f"><span>College</span>
+                <input name="college" type="text" autocomplete="organization" required maxlength="120" placeholder="Institute / university"></label>
+            </div>
+            <div class="f-row">
+              <label class="f"><span>Email</span>
+                <input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@college.edu" inputmode="email"></label>
+              <label class="f"><span>Phone</span>
+                <input name="phone" type="tel" autocomplete="tel" required maxlength="16" placeholder="WhatsApp number" inputmode="tel" pattern="[0-9+ \-]{8,16}"></label>
+            </div>
+
+            <fieldset class="f f-events">
+              <legend>Pick your games</legend>
+              <div class="chips" id="reg-events"></div>
+            </fieldset>
+
+            <div class="f-row">
+              <label class="f"><span>Squad name <em>optional</em></span>
+                <input name="team" type="text" maxlength="60" placeholder="For team events"></label>
+              <div class="f"><span id="size-label">Squad size</span>
+                <div class="stepper" role="group" aria-labelledby="size-label">
+                  <button type="button" data-step="-1" aria-label="Fewer players">-</button>
+                  <output id="size-out" name="sizeOut">1</output>
+                  <button type="button" data-step="1" aria-label="More players">+</button>
+                  <input type="hidden" name="size" value="1">
+                </div>
+              </div>
+            </div>
+
+            <div class="f-pay" id="reg-pay" hidden></div>
+
+            <!-- spam trap: real people never see or fill this -->
+            <label class="f-hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+
+            <p class="f-error" id="reg-error" role="alert" hidden></p>
+
+            <div class="reg-submit">
+              <button class="btn btn-start btn-coin" type="submit" id="reg-submit">
+                <i class="slot" aria-hidden="true"></i><span>Insert coin</span>
+              </button>
+              <p class="reg-note" id="reg-note"></p>
+            </div>
+          </form>
+
+          <div class="ticket-wrap" id="ticket" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="stage faq" id="faq" data-stage="07" data-name="Cheat codes">
+      <span class="stage-num" aria-hidden="true">07</span>
+      <button class="coin" type="button" data-coin="faq" style="--cx:90%;--cy:52px" aria-label="Collect coin"></button>
+      <div class="wrap wrap-narrow">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Bonus</p>
+          <h2 class="px-title"><span data-text="Cheat codes">Cheat codes</span></h2>
+          <p class="stage-sub">Everything players ask before they hit start.</p>
+        </header>
+        <div class="faq-list" id="faq-list"></div>
+
+        <div class="bonus" data-rv>
+          <div>
+            <p class="bonus-tag">Bonus stage</p>
+            <h3>Bug Smash</h3>
+            <p>Squash the bugs before they reach production. 30 seconds. Don't hit the features.</p>
+          </div>
+          <button class="btn btn-pink" type="button" id="play-bonus">Play</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="over" id="over">
+    <button class="coin" type="button" data-coin="footer" style="--cx:12%;--cy:70px" aria-label="Collect coin"></button>
+    <div class="wrap">
+      <p class="over-title" aria-hidden="true"><span data-text="Game over?">Game over?</span></p>
+      <p class="over-continue">Continue? <b id="continue-n">9</b></p>
+      <div class="over-cta">
+        <a class="btn btn-start" href="#register"><span class="btn-arrow" aria-hidden="true"></span>Yes — register</a>
+        <a class="btn btn-ghost" href="#top">Back to top</a>
+      </div>
+
+      <div class="over-score">
+        <div><span>Your score</span><b id="final-score">000000</b></div>
+        <div><span>Rank</span><b id="final-rank">—</b></div>
+        <div><span>Coins</span><b id="final-coins">0/8</b></div>
+      </div>
+
+      <div class="over-foot">
+        <img src="assets/img/logo-if-160.webp" width="128" height="160" alt="" loading="lazy">
+        <div>
+          <p class="over-name">InfoFest 2026</p>
+          <p>Goa Business School · Goa University<br>Taleigao Plateau, Goa</p>
+        </div>
+        <ul class="social" id="social"></ul>
+      </div>
+      <p class="over-legal">
+        <span>© 2026 InfoFest · Built by the web crew</span>
+        <span id="preview-note" hidden>Preview build — event details are placeholders</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================ MOBILE CONTROL DECK ============================ -->
+  <nav class="deck" id="deck" aria-label="Quick navigation">
+    <a class="deck-btn" href="#events" style="--c:#ff3da6">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z M7 10v3 M5.5 11.5h3 M16 10.5h.01 M18 12.5h.01"/></svg></span></span>
+      <em>Events</em>
+    </a>
+    <a class="deck-btn" href="#schedule" style="--c:#35c8f0">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/></svg></span></span>
+      <em>Schedule</em>
+    </a>
+    <a class="deck-start" href="#register"><span>Start</span></a>
+    <a class="deck-btn" href="#team" style="--c:#F5A80C">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20c0-3.3 3-6 7-6s7 2.7 7 6 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.5c2.4.8 4 2.9 4 5.5"/></svg></span></span>
+      <em>Crew</em>
+    </a>
+    <a class="deck-btn" href="#venue" style="--c:#5ee6a8">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span></span>
+      <em>Venue</em>
+    </a>
+  </nav>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="pops" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <noscript>
+    <p style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#F5E611;color:#170630;font:600 14px system-ui;text-align:center;z-index:999">
+      This site is an arcade — please enable JavaScript to play.
+    </p>
+  </noscript>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

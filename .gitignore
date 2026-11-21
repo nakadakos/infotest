@@ -1,0 +1,18 @@
+# the PSD is ~90 MB, too big for git. share it over Drive instead
+*.psd
+
+# cloudflare / node
+.wrangler/
+node_modules/
+
+# python
+__pycache__/
+*.pyc
+
+# editors and OS junk
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
