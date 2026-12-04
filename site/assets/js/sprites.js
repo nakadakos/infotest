@@ -118,6 +118,20 @@ const SPRITES = {
     '.PPPPPPPPPP.',
   ],
 
+  manual: [
+    '.kkkkkkkkkk.',
+    '.kvvvvvvvvk.',
+    '.kvwwwwwwvk.',
+    '.kvwkkkkwvk.',
+    '.kvwwwwwwvk.',
+    '.kvwkkkkwvk.',
+    '.kvwwwwwwvk.',
+    '.kvwkkwwwvk.',
+    '.kvwwwwwwvk.',
+    '.kvvvvvvvvk.',
+    '.kkkkkkkkkk.',
+    '............',
+  ],
   trophy: [
     '.oooooooooo.',
     'oywyyyyyyydo',
@@ -345,8 +359,37 @@ const ICONS = {
   arrow: 'M4 12h15 M13 6l6 6-6 6',
   back: 'M20 12H5 M11 6l-6 6 6 6',
   close: 'M5 5l14 14 M19 5 5 19',
+  /* events */
+  blueprint: 'M3 4h18v16H3z M3 9h18 M8 9v11 M11.5 12.5h6 M11.5 16h4',
+  robot: 'M5 9h14v10H5z M12 4v5 M12 3.5h.01 M9 13h.01 M15 13h.01 M9.5 16.5h5 M2.5 12v4 M21.5 12v4',
+  /* a line follower from the side: body, two wheels, and the black line it reads */
+  linebot: 'M3 15.5v-3h2l2-3.5h8l2 3.5h4v3z M7 21a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z M17 21a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z M1.500 22.500h21',
+  mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4 M8.5 21h7',
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  video: 'M3 6h12v12H3z M15 10l6-3.5v11L15 14z',
+  cube: 'M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z M3 7.5l9 5 9-5 M12 12.5v9',
+  mask: 'M3 5h18v8a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M8 10h.01 M16 10h.01 M9.5 14.5h5',
+  ghost: 'M4 21V10a8 8 0 0 1 16 0v11l-3-2-2.5 2-2.5-2-2.5 2L7 19z M9.5 10h.01 M14.5 10h.01',
+  rocket: 'M12 2.5c4 3 6 7 6 11l-3 3H9l-3-3c0-4 2-8 6-11z M12 11h.01 M9 17l-2.5 4.5 4-1.5 M15 17l2.5 4.5-4-1.5',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 1.5v4 M12 18.5v4 M1.5 12h4 M18.5 12h4',
+  ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7.5 8 10.5l1.5 4.5h5l1.5-4.5z M12 3.5v4 M4 9.5l4 1 M20 9.5l-4 1 M9.5 15l-2.5 3.5 M14.5 15l2.5 3.5',
+  mobile: 'M6 2.5h12v19H6z M10 5h4 M10.5 18.5h3',
+  /* ui */
+  rupee: 'M6 4h12 M6 8.5h12 M16 4c0 3.5-2.5 4.5-6 4.5H6l8 11',
+  shield: 'M12 2.5 20 5.5v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z',
+  qr: 'M3.5 3.5h6v6h-6z M14.5 3.5h6v6h-6z M3.5 14.5h6v6h-6z M14.5 14.5h2.5v2.5h-2.5z M20.5 14.5v2.5 M17.5 20.5h3 M14.5 20.5h.01',
+  link: 'M9.5 14.5 14.5 9.5 M10 6.5 12.5 4a4.5 4.5 0 0 1 6.5 6.5L16.5 13 M7.5 11 5 13.5A4.5 4.5 0 0 0 11.5 20L14 17.5',
+  book: 'M4 3.5h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3z M18 20.5h2 M7 7.5h7 M7 11h7',
+  phone: 'M6 2.5h4l1.5 4.5-2.5 2a12 12 0 0 0 6 6l2-2.5 4.5 1.5v4a2 2 0 0 1-2 2C11 20 4 13 3.5 4.5a2 2 0 0 1 2-2z',
+  lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2',
+  /* socials */
   instagram: 'M4 4h16v16H4z M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M17 7h.010',
   linkedin: 'M4 4h16v16H4z M8 11v5 M8 8h.010 M12 16v-5 M12 13a2 2 0 0 1 4 0v3',
+  threads: 'M12 21a9 9 0 1 1 0-18c4.5 0 7.5 3 7.5 7 M15.5 10c-1-1.5-3-2-4.5-1.5-1.5.5-2 2-1 3s3 .5 4-1 1-3.5 1-4.5 M15.5 10c1 1.5 1 4-1 5.5s-5 1-6-1',
+  x: 'M4 4l16 16 M20 4 4 20',
+  youtube: 'M2.5 6.5h19v11h-19z M10 9.5l5 2.5-5 2.5z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3.5 9h17 M3.5 15h17 M12 3c-5 6-5 12 0 18 5-6 5-12 0-18z',
   email: 'M3 5h18v14H3z M3 6l9 7 9-7',
 };
 

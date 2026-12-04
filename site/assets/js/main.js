@@ -55,6 +55,7 @@ const state = {
 let shown = state.score;
 let scoreRaf = 0;
 let coinTotal = 0;
+const BONUS_COINS = 5;
 
 const save = () => { store.set('score', state.score); store.set('coins', [...state.coins]); store.set('flags', [...state.flags]); };
 const rank = s => (s >= 9000 ? 'S' : s >= 6000 ? 'A' : s >= 3500 ? 'B' : s >= 1500 ? 'C' : 'D');
@@ -63,7 +64,7 @@ function paintScore() {
   const txt = pad(Math.round(shown), 6);
   $('#score').textContent = txt;
   $('#final-score').textContent = txt;
-  $('#final-rank').textContent = state.score ? rank(state.score) : '—';
+  $('#final-rank').textContent = state.score ? rank(state.score) : '\u2014';
 }
 function runScore() {
   if (scoreRaf) return;
@@ -288,7 +289,7 @@ function initTickers() {
     const half = items.map(t => `<span>${esc(t)}</span>`).join('');
     el.innerHTML = half + half;         // two identical halves = seamless loop
   };
-  fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Press start']);
+  fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Register now']);
   fill($('#ticker2'), ['Insert coin', 'Player 1 ready?', ...SITE.events.map(e => e.name), 'High score awaits', SITE.dateLabel]);
 }
 
@@ -296,25 +297,29 @@ function initTickers() {
    STAGE 01 — ABOUT
    ========================================================================== */
 function initAbout() {
+  /* [number the reel lands on, label, optional text to show instead] */
   const stats = [
     [SITE.events.length, 'Games to play'],
-    [SITE.schedule.length, 'Days of mayhem'],
+    [2, 'Days of mayhem'],
     [24, 'Hour hackathon'],
-    [1, 'High score to beat'],
+    [112, 'In prize money', '₹1,12,000'],
   ];
   const list = $('#stats');
-  list.innerHTML = stats.map(([n, label], i) => `<li class="stat" data-rv style="--rv-i:${i}"><b data-count="${n}">00</b><span>${esc(label)}</span></li>`).join('');
+  /* a long value like ₹1,12,000 needs a smaller size, or it runs off a phone */
+  list.innerHTML = stats.map(([n, label, text], i) => `<li class="stat" data-rv style="--rv-i:${i}"><b data-count="${n}"${text ? ` data-text="${esc(text)}"` : ''}>00</b><span>${esc(label)}</span></li>`).join('');
 
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
-      const b = $('b', e.target), end = +b.dataset.count;
-      if (reduced) { b.textContent = pad(end); continue; }
+      const b = $('b', e.target), end = +b.dataset.count, final = b.dataset.text || pad(end);
+      /* shrink only once the long value lands, so the reel keeps its full size */
+      const land = () => { b.textContent = final; if (final.length > 3) b.dataset.wide = ''; };
+      if (reduced) { land(); continue; }
       const t0 = performance.now();
       const roll = now => {
         const p = Math.min(1, (now - t0) / 900);
-        b.textContent = p < 1 ? pad(Math.floor(Math.random() * 100)) : pad(end);
+        if (p < 1) b.textContent = pad(Math.floor(Math.random() * 100)); else land();
         if (p < 1) setTimeout(() => requestAnimationFrame(roll), 60);
       };
       requestAnimationFrame(roll);
@@ -336,6 +341,32 @@ function initAbout() {
 }
 
 /* ==========================================================================
+   STAGE 01b — POINTS LADDER (lives inside the About stage)
+   ========================================================================== */
+function initPoints() {
+  const P = SITE.points;
+  const byTier = id => SITE.events.filter(e => e.rarity === id);
+
+  $('#points').innerHTML = `
+    <header class="pts-head" data-rv>
+      <h3>Score table</h3>
+      <p>${esc(P.note)}</p>
+    </header>
+    <div class="pts-grid">
+      ${P.tiers.map((t, i) => `
+        <article class="pts-card" data-rv style="--c:${t.color};--rv-i:${i % 4}">
+          <div class="pts-top"><span class="pts-badge">${icon('shield')}</span><b>${esc(t.name)}</b></div>
+          <dl class="pts-rows">
+            <div><dt>1st place</dt><dd>${t.first}</dd></div>
+            <div><dt>2nd place</dt><dd>${t.second}</dd></div>
+            <div><dt>Taking part</dt><dd>${t.part}</dd></div>
+          </dl>
+          <ul class="pts-evs">${byTier(t.id).map(e => `<li>${esc(e.name)}</li>`).join('') || '<li class="none">\u2014</li>'}</ul>
+        </article>`).join('')}
+    </div>`;
+}
+
+/* ==========================================================================
    STAGE 02 — EVENTS (character-select screen)
    ========================================================================== */
 function initEvents() {
@@ -349,39 +380,74 @@ function initEvents() {
     </button>`).join('');
   const tiles = $$('.tile', grid);
 
-  const html = (e, i) => `
+  const tierById = Object.fromEntries(SITE.points.tiers.map(t => [t.id, t]));
+  const catById = Object.fromEntries(SITE.categories.map(c => [c.id, c]));
+  const formById = Object.fromEntries(SITE.registration.forms.map(f => [f.id, f]));
+  const tel = p => p.replace(/[^\d+]/g, '');
+
+  const html = (e, i) => {
+    const cat = catById[e.category];
+    const tier = tierById[e.rarity];
+    const form = formById[e.form];
+    return `
     <div class="ss-top"><span>P1 select</span><span>${pad(i + 1)}/${pad(n)}</span></div>
     <div class="ss-body">
       <div class="ss-art">
         <div class="ss-rays"></div>
         <span class="ss-no">${pad(i + 1)}</span>
         <div class="ss-icon">${icon(e.icon)}</div>
-        <span class="ss-code">${esc(e.code)} // ${esc(e.kind)}</span>
+        <span class="ss-code">${esc((e.type || e.kind).toUpperCase())} // ${esc(e.name)}</span>
       </div>
       <div class="ss-info">
+        <p class="ss-cat" style="--c:${cat ? cat.color : 'var(--mute)'}">${esc(cat ? cat.name : '')}</p>
         <h3 class="ss-name">${esc(e.name)}</h3>
         <p class="ss-kind">${esc(e.kind)}</p>
         <p class="ss-blurb">${esc(e.blurb)}</p>
         <ul class="ss-chips">
           <li>${icon('users')}${esc(e.players)}</li>
           <li>${icon('clock')}${esc(e.duration)}</li>
-          <li>${icon('flag')}${esc(e.when)}</li>
+          <!-- the chip's icon is a ₹ already, so the fee text drops its own -->
+          <li class="${e.fee === 'Free' ? 'free' : 'paid'}">${icon('rupee')}${esc(e.fee.replace(/^₹\s*/, ''))}</li>
+          ${e.cap ? `<li>${icon('flag')}${esc(e.cap)}</li>` : ''}
         </ul>
-        <dl class="ss-stats">
-          ${SITE.statLabels.map((label, k) => `
-            <div><dt>${esc(label)}</dt>
-            <dd class="bar" role="img" aria-label="${e.stats[k]} out of 5">${[0, 1, 2, 3, 4].map(s => `<i class="${s < e.stats[k] ? 'on' : ''}" style="--n:${s + k * 2}"></i>`).join('')}</dd></div>`).join('')}
-        </dl>
-        <div class="ss-prize"><span>${e.prize ? 'Prize pool' : 'Prize pool · loading'}</span>${e.prize
-          ? `<b>${esc(e.prize).replace('₹', '<i class="rs">₹</i>')}</b>`
-          : '<b><i class="rs">₹</i><span data-reel>--,---</span></b>'}</div>
+
+        <div class="ss-tier">
+          ${tier
+        ? `<span class="ss-badge" style="--c:${tier.color}">${icon('shield')}${esc(tier.name)}</span>
+               <span class="ss-tier-pts"><b>${tier.first}</b> 1st · <b>${tier.second}</b> 2nd · <b>${tier.part}</b> taking part</span>`
+        : e.category === 'points'
+          ? `<span class="ss-tier-pts">Earns bonus points for your college</span>`
+          : `<span class="ss-badge off">${icon('shield')}No tally points</span>
+                 <span class="ss-tier-pts">Played for the prize pool only</span>`}
+        </div>
+
+        ${e.prize ? `<div class="ss-prize"><span>Prize pool</span><b>${esc(e.prize).replace('₹', '<i class="rs">₹</i>')}</b></div>` : ''}
+
+        ${e.coords.length ? `<ul class="ss-coords">
+          <li class="ss-coords-h">${icon('phone')}Coordinators</li>
+          ${e.coords.map(c => `<li><b>${esc(c.name)}</b>${c.phone ? `<a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : ''}</li>`).join('')}
+        </ul>` : ''}
+
+        ${e.rules.length ? `<details class="ss-rules">
+          <summary>${icon('book')}<span>Rules${e.rounds.length ? ' & rounds' : ''}</span><i class="plus" aria-hidden="true"></i></summary>
+          <div class="ss-rules-in">
+            <ul class="ss-rulist">${e.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+            ${e.rounds.length ? `<ol class="ss-rounds">${e.rounds.map(r => `<li><b>${esc(r.name)}</b><span>${esc(r.detail)}</span></li>`).join('')}</ol>` : ''}
+            ${e.judging ? `<p class="ss-judge"><b>Judging.</b> ${esc(e.judging)}</p>` : ''}
+          </div>
+        </details>` : ''}
+
         <div class="ss-actions">
           <button class="ss-nav" type="button" data-nav="-1" aria-label="Previous event">${icon('back')}</button>
-          <a class="btn" href="#register" data-join="${esc(e.id)}">Join game</a>
+          ${form && form.url
+        ? `<a class="btn" href="${esc(form.url)}" target="_blank" rel="noopener" data-join="${esc(e.id)}">Register${icon('link')}</a>`
+        : `<a class="btn" href="#register" data-join="${esc(e.id)}">How to register</a>`}
           <button class="ss-nav" type="button" data-nav="1" aria-label="Next event">${icon('arrow')}</button>
         </div>
+        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · closes ${esc(SITE.registration.deadline)}</p>` : ''}
       </div>
     </div>`;
+  };
 
   function select(i, byUser) {
     i = (i + n) % n;
@@ -416,8 +482,13 @@ function initEvents() {
     if (nav) { select(cur + +nav.dataset.nav, true); return; }
     const join = e.target.closest('[data-join]');
     if (join) {
-      const box = $(`#reg-events input[value="${CSS.escape(join.dataset.join)}"]`);
-      if (box) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+      // no live form link yet: send them to the register stage and light up
+      // the card for the form this event belongs to
+      const ev = eventById[join.dataset.join];
+      const card = ev && $(`.rf[data-form="${CSS.escape(ev.form)}"]`);
+      if (card) {
+        card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      }
     }
   });
 
@@ -444,13 +515,6 @@ function initEvents() {
     else if (gridSeen) stopAttract();
   }, { threshold: 0.2 }).observe(grid);
   setInterval(() => { if (attract && gridSeen && inView && !document.hidden) select(cur + 1, false); }, 3200);
-
-  // prize reels keep spinning until a real prize is set in data.js
-  setInterval(() => {
-    if (!inView || document.hidden) return;
-    const reel = $('[data-reel]', screen);
-    if (reel) reel.textContent = `${pad(Math.floor(Math.random() * 100))},${pad(Math.floor(Math.random() * 1000), 3)}`;
-  }, 90);
 }
 
 /* ==========================================================================
@@ -458,6 +522,32 @@ function initEvents() {
    ========================================================================== */
 let timelines = [];
 function initSchedule() {
+  // No timetable published yet: keep the stage, but show a "coming soon"
+  // panel rather than invented timings. Fill SITE.schedule and flip
+  // SITE.showSchedule and the real stage map takes over.
+  if (!SITE.showSchedule || !SITE.schedule.length) {
+    const day = n => new Date(new Date(SITE.start).getTime() + n * 864e5)
+      .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+    $('#day-tabs').hidden = true;
+    $('#schedule .stage-sub').textContent = 'Two days, back to back. The hour-by-hour run is still being locked in.';
+    $('#days').innerHTML = `
+      <div class="soon frame" data-rv>
+        <p class="soon-kicker">Now loading</p>
+        <h3 class="soon-title">Coming soon</h3>
+        <p class="soon-copy">The full timetable lands here once the core team signs it off. Until then, every event page already lists its own duration and rounds.</p>
+        <div class="soon-bar" aria-hidden="true"><i></i></div>
+        <ul class="soon-days">
+          <li><b>Day 1</b><span>${esc(day(0))}</span></li>
+          <li><b>Day 2</b><span>${esc(day(1))}</span></li>
+        </ul>
+        <div class="soon-cta">
+          <a class="btn btn-sm" href="#events">See the events</a>
+          <a class="btn btn-sm btn-ghost" href="${esc(SITE.socials.instagram)}" target="_blank" rel="noopener">Follow for updates</a>
+        </div>
+      </div>`;
+    return;
+  }
+  $('#day-tabs').hidden = false;
   const tabs = $('#day-tabs'), days = $('#days');
   tabs.innerHTML = SITE.schedule.map((d, i) => `
     <button class="day-tab" type="button" role="tab" id="tab-${i}" aria-controls="day-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
@@ -471,8 +561,8 @@ function initSchedule() {
         <i class="tl-run" aria-hidden="true"></i>
         <ol class="tl-list">
           ${d.items.map(it => {
-            const ev = eventById[it.tag];
-            return `<li class="tl-item"${ev ? ` style="--c:${ev.color}"` : ''}>
+    const ev = eventById[it.tag];
+    return `<li class="tl-item"${ev ? ` style="--c:${ev.color}"` : ''}>
               <time>${esc(it.time)}</time>
               <div>
                 <h4>${esc(it.title)}</h4>
@@ -480,7 +570,7 @@ function initSchedule() {
                 <div class="tl-meta">${ev ? `<span class="tag">${esc(ev.code)}</span>` : ''}<span class="where">${icon('pin')}${esc(it.where)}</span></div>
               </div>
             </li>`;
-          }).join('')}
+  }).join('')}
         </ol>
       </div>
     </div>`).join('');
@@ -522,6 +612,19 @@ function updateTimelines() {
    ========================================================================== */
 function initTeam() {
   const tints = ['#ff3da6', '#35c8f0', '#F5E611', '#5ee6a8', '#F5A80C', '#b78bff', '#ff6b5e', '#5aa9ff'];
+  const tel = p => p.replace(/[^\d+]/g, '');
+  /* let a long address wrap after the @ and the dots, never mid-word
+     and never right before the .in, which would strand it on a line */
+  const wrappable = e => {
+    const cut = e.lastIndexOf('.');
+    const head = cut < 0 ? e : e.slice(0, cut), tail = cut < 0 ? '' : e.slice(cut);
+    return esc(head).replace(/[@.]/g, '$&<wbr>') + esc(tail);
+  };
+  const contact = m => `
+    <p class="pc-contact">
+      ${m.phone ? `<a href="tel:${esc(tel(m.phone))}">${icon('phone')}<span>${esc(m.phone)}</span></a>` : ''}
+      ${m.email ? `<a href="mailto:${esc(m.email)}">${icon('email')}<span>${wrappable(m.email)}</span></a>` : ''}
+    </p>`;
   const card = (m, i, slot, level) => {
     const c = tints[i % tints.length];
     const face = m.photo
@@ -532,28 +635,44 @@ function initTeam() {
       <div class="pc-ava">${face}</div>
       <h4 class="pc-name">${esc(m.name)}</h4>
       <p class="pc-role">${esc(m.role)}</p>
+      ${contact(m)}
     </article>`;
   };
-  const ord = k => ['1st', '2nd', '3rd'][k] || `${k + 1}th`;
-  const { masters, core, coordinators } = SITE.team;
+  const { faculty, students, committee = [] } = SITE.team;
+
+  /* the core committee: squads of names, no contact details */
+  const squads = !committee.length ? '' : `
+    <div class="crew-group">
+      <h3 class="crew-title">Party members <small>Core committee</small></h3>
+      <ul class="squads">
+        ${committee.map((g, i) => `
+          <li class="squad" data-rv style="--c:${tints[i % tints.length]};--rv-i:${i % 3}">
+            <h4 class="squad-name">${esc(g.name)}</h4>
+            <ul class="squad-list${g.cols === 2 ? ' cols-2' : ''}"${g.cols === 2 ? ` style="--rows:${Math.ceil(g.members.length / 2)}"` : ''}>${g.members.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+          </li>`).join('')}
+      </ul>
+    </div>`;
 
   $('#crew').innerHTML = `
     <div class="crew-group">
       <h3 class="crew-title">Game masters <small>Faculty coordinators</small></h3>
-      <div class="crew-grid gm">${masters.map((m, i) => card(m, i + 5, 'GM', 'LVL MAX')).join('')}</div>
+      <div class="crew-grid gm">${faculty.map((m, i) => card(m, i + 5, 'GM', 'LVL MAX')).join('')}</div>
     </div>
     <div class="crew-group">
-      <h3 class="crew-title">Player select <small>Core team</small></h3>
-      <div class="crew-grid">${core.map((m, i) => card(m, i, 'P' + (i + 1), 'LVL ' + seededLevel(m.name + m.role))).join('')}</div>
+      <h3 class="crew-title">Player select <small>Student coordinators</small></h3>
+      <div class="crew-grid sc">${students.map((m, i) => card(m, i, 'P' + (i + 1), 'LVL ' + seededLevel(m.name + m.role))).join('')}</div>
     </div>
+    ${squads}
     <div class="crew-group">
       <h3 class="crew-title">Co-op mode <small>Event coordinators</small></h3>
-      <ol class="hiscore" data-rv>
-        ${coordinators.map((m, i) => {
-          const ev = eventById[m.event];
-          return `<li><span class="hs-rank">${ord(i)}</span><span class="hs-name">${esc(m.name)}</span>${ev ? `<span class="hs-ev" style="--c:${ev.color}">${esc(ev.name)}</span>` : ''}</li>`;
-        }).join('')}
-      </ol>
+      <ul class="hiscore" data-rv>
+        ${SITE.events.flatMap(ev => ev.coords.map(c => `
+          <li>
+            <span class="hs-ev" style="--c:${ev.color}">${esc(ev.name)}<small>${esc(ev.kind)}</small></span>
+            <span class="hs-name">${esc(c.name)}</span>
+            ${c.phone ? `<a class="hs-tel" href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : '<span class="hs-tel none">\u2014</span>'}
+          </li>`)).join('')}
+      </ul>
     </div>`;
 }
 
@@ -583,117 +702,72 @@ function initVenue() {
 }
 
 /* ==========================================================================
-   FINAL STAGE — REGISTER
+   FINAL STAGE — REGISTER (two Google Forms + QR codes)
    ========================================================================== */
-function initRegister() {
+function initRegisterHub() {
   const R = SITE.registration;
-  const form = $('#reg-form'), ticket = $('#ticket'), err = $('#reg-error'), submit = $('#reg-submit');
-  const chips = $('#reg-events');
-  const demo = !R.endpoint;
+  const hub = $('#reg-hub');
+  const counts = {};
+  for (const e of SITE.events) counts[e.form] = (counts[e.form] || 0) + 1;
 
-  chips.innerHTML = SITE.events.map(e => `
-    <label class="chip" style="--c:${e.color}">
-      <input type="checkbox" name="events" value="${esc(e.id)}">
-      <span>${icon(e.icon)}${esc(e.name)}</span>
-    </label>`).join('');
-
-  $('#reg-note').innerHTML = esc(R.feeNote) + (demo ? '<br><b>Demo mode — sign-ups are not being saved yet.</b>' : '');
-
-  if (R.upi?.id) {
-    const pay = $('#reg-pay');
-    pay.hidden = false;
-    pay.innerHTML = `Pay <b>${esc(R.upi.amount || 'the entry fee')}</b> by UPI to <b>${esc(R.upi.id)}</b>${R.upi.payee ? ` (${esc(R.upi.payee)})` : ''}, then enter the transaction ID.
-      <label class="f"><span>UPI transaction ID</span><input name="txn" type="text" maxlength="40" required placeholder="12-digit reference"></label>`;
+  if (!R.open) {
+    hub.innerHTML = `
+      <div class="reg-closed frame" data-rv>
+        <p class="rc-kicker">Game over</p>
+        <h3 class="rc-title">Registrations closed</h3>
+        <p class="rc-copy">Sign-ups shut on ${esc(R.deadline)}. If you already registered, watch your event's WhatsApp group for everything else.</p>
+        <a class="btn btn-ghost" href="${esc(SITE.socials.instagram)}" target="_blank" rel="noopener">Follow for next year</a>
+      </div>`;
+    return;
   }
 
-  // squad-size stepper
-  const sizeOut = $('#size-out'), sizeIn = form.elements.size;
-  $('.stepper', form).addEventListener('click', e => {
-    const b = e.target.closest('[data-step]');
-    if (!b) return;
-    const v = clamp(+sizeIn.value + +b.dataset.step, 1, R.maxTeamSize || 4);
-    sizeIn.value = v; sizeOut.textContent = v;
+  hub.innerHTML = `
+    <div class="reg-forms">
+      ${R.forms.map((f, i) => {
+    const live = !!f.url;
+    return `
+        <article class="rf frame" data-form="${esc(f.id)}" data-rv style="--c:${f.color};--rv-i:${i}">
+          <div class="rf-top"><span>Form ${pad(i + 1)}</span><span>${counts[f.id] || 0} event${counts[f.id] === 1 ? '' : 's'}</span></div>
+          <div class="rf-body">
+            <div class="rf-head">
+              <span class="rf-ico">${icon(f.icon)}</span>
+              <div>
+                <h3>${esc(f.name)}</h3>
+                <p class="rf-kind">${esc(f.kind)}</p>
+              </div>
+            </div>
+            <p class="rf-blurb">${esc(f.blurb)}</p>
+            <ol class="rf-steps">${f.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+
+            <div class="rf-go">
+              <div class="rf-qr">
+                ${live
+        ? `<img src="${esc(f.qr)}" alt="QR code for the ${esc(f.name)} registration form" width="150" height="150" loading="lazy">`
+        : `<span class="rf-qr-wait">${icon('qr')}<b>QR pending</b></span>`}
+                <small>${live ? 'Scan to open' : 'Link coming soon'}</small>
+              </div>
+              <div class="rf-cta">
+                ${live
+        ? `<a class="btn btn-start" href="${esc(f.url)}" target="_blank" rel="noopener" data-reg="${esc(f.id)}"><span class="btn-arrow" aria-hidden="true"></span>Open form</a>`
+        : `<button class="btn btn-start" type="button" disabled><span class="btn-arrow" aria-hidden="true"></span>Opening soon</button>`}
+                <p class="rf-deadline">Closes <b>${esc(R.deadline)}</b></p>
+              </div>
+            </div>
+          </div>
+        </article>`;
+  }).join('')}
+    </div>
+    <p class="reg-note" id="reg-note">${esc(R.note)}</p>`;
+
+  hub.addEventListener('click', e => {
+    const go = e.target.closest('[data-reg]');
+    if (!go) return;
+    sfx.coin(); buzz([20, 60, 20]);
+    fx.confetti();
+    once('reg:' + go.dataset.reg, 2500, centerOf(go), '+2500 PLAYER READY!');
   });
-
-  const fail = (msg, el) => {
-    err.textContent = msg; err.hidden = false;
-    sfx.error(); buzz([30, 40, 30]);
-    if (el) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); el.focus?.({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
-  };
-  form.addEventListener('input', e => { e.target.classList?.remove('bad'); err.hidden = true; });
-  chips.addEventListener('change', () => { $('.f-events', form).classList.remove('bad'); err.hidden = true; });
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = form.elements;
-    const val = k => f[k].value.trim();
-    const picked = $$('input[name="events"]:checked', form).map(i => eventById[i.value]);
-
-    if (val('name').length < 2) return fail('Enter your name, player.', f.name);
-    if (val('college').length < 2) return fail('Which college are you from?', f.college);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) return fail('That email looks off.', f.email);
-    if (val('phone').replace(/\D/g, '').length < 10) return fail('Enter a 10-digit phone number.', f.phone);
-    if (!picked.length) return fail('Pick at least one game.', $('.f-events', form));
-    if (f.txn && val('txn').length < 6) return fail('Enter your UPI transaction ID.', f.txn);
-
-    const data = {
-      ticket: 'IF26-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
-      name: val('name'), college: val('college'), email: val('email'), phone: val('phone'),
-      events: picked.map(p => p.name + ' (' + p.kind + ')').join(', '),
-      team: val('team'), size: f.size.value,
-      txn: f.txn ? val('txn') : '',
-    };
-
-    submit.disabled = true; submit.classList.add('loading');
-    $('span', submit).textContent = 'Inserting…';
-    try {
-      if (val('website')) await sleep(700);                 // spam trap tripped: pretend, save nothing
-      else if (demo) await sleep(900);
-      else {
-        // text/plain keeps this a "simple" request, which Google Apps Script accepts cross-origin
-        const res = await fetch(R.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
-        const out = await res.json();
-        if (!out.ok) throw new Error(out.error || 'rejected');
-      }
-      showTicket(data);
-    } catch (ex) {
-      console.error('Registration failed', ex);
-      fail('Connection lost — your sign-up was not saved. Try again.');
-    } finally {
-      submit.disabled = false; submit.classList.remove('loading');
-      $('span', submit).textContent = 'Insert coin';
-    }
-  });
-
-  function showTicket(d) {
-    form.hidden = true;
-    ticket.hidden = false;
-    ticket.innerHTML = `
-      <p class="ticket-kicker">Player registered!</p>
-      <div class="ticket">
-        <header><b>InfoFest 2026</b><span>Admit one</span></header>
-        <h3>${esc(d.name)}</h3>
-        <dl>
-          <dt>Ticket</dt><dd>${esc(d.ticket)}</dd>
-          <dt>Games</dt><dd>${esc(d.events)}</dd>
-          <dt>Squad</dt><dd>${esc(d.team || 'Solo run')} · ${esc(d.size)} player${d.size === '1' ? '' : 's'}</dd>
-          <dt>College</dt><dd>${esc(d.college)}</dd>
-        </dl>
-        <div class="barcode"></div>
-        ${demo ? '<p class="ticket-demo">Demo mode — this sign-up was not saved</p>' : ''}
-      </div>
-      <p class="ticket-tip">${demo ? 'This is a preview of the confirmation. Connect the Google Sheet to start saving real sign-ups.' : 'Screenshot this ticket and keep it handy for check-in.'}</p>
-      <button class="btn btn-ghost" type="button" id="reg-again">Add another player</button>`;
-    $('#reg-again').addEventListener('click', () => {
-      form.reset(); sizeIn.value = 1; sizeOut.textContent = 1;
-      ticket.hidden = true; form.hidden = false;
-      $('#register').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-    });
-    ticket.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-    fx.confetti(); sfx.win(); buzz([20, 60, 20, 60, 40]);
-    once('registered', 5000, { x: innerWidth / 2, y: innerHeight / 2 }, '+5000 PLAYER READY!');
-  }
 }
+
 
 /* ==========================================================================
    BONUS — FAQ + mini-game
@@ -714,7 +788,26 @@ function initFaq() {
     if (e.target.open) once('faq:' + $$('.qa').indexOf(e.target), 50, centerOf($('summary', e.target)));
   }, true);
 
+  /* the general rules, straight from the brochure */
+  $('#rulebook').innerHTML = `
+    <h3 class="rb-title" data-rv>General rules</h3>
+    <div class="rb-list">
+      ${SITE.rules.map((group, i) => `
+        <details class="qa rb" data-rv style="--rv-i:${i % 3}">
+          <summary>
+            <span class="rb-n" aria-hidden="true">${pad(i + 1)}</span>
+            <span>${esc(group.title)}</span>
+            <span class="plus" aria-hidden="true"></span>
+          </summary>
+          <ul class="rb-items">${group.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        </details>`).join('')}
+    </div>`;
+
   $('#play-bonus').addEventListener('click', async () => {
+    if (state.coins.size < BONUS_COINS) {
+      toast(`Collect ${BONUS_COINS} coins to unlock (${state.coins.size}/${BONUS_COINS})`);
+      return;
+    }
     const { openGame } = await import('./game.js');
     openGame({ sfx, buzz, onFinish: points => { if (points > 0) award(points, { x: innerWidth / 2, y: innerHeight / 2 }, `+${points} BONUS`); } });
   });
@@ -724,9 +817,10 @@ function initFaq() {
    FOOTER
    ========================================================================== */
 function initFooter() {
-  const labels = { instagram: 'Instagram', linkedin: 'LinkedIn', email: 'Email' };
+  const labels = { website: 'Website', instagram: 'Instagram', threads: 'Threads', x: 'X', youtube: 'YouTube', email: 'Email' };
+  const glyph = { website: 'globe' };
   $('#social').innerHTML = Object.entries(SITE.socials).filter(([, href]) => href)
-    .map(([k, href]) => `<li><a href="${esc(href)}" aria-label="${labels[k] || k}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${icon(k)}</a></li>`).join('');
+    .map(([k, href]) => `<li><a href="${esc(href)}" aria-label="${labels[k] || k}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${icon(glyph[k] || k)}</a></li>`).join('');
   $('#preview-note').hidden = !SITE.preview;
 
   // CONTINUE? 9… 8… 7…
@@ -745,9 +839,20 @@ function initFooter() {
    COINS
    ========================================================================== */
 function paintCoins() {
-  $('#coin-n').textContent = state.coins.size;
+  const got = state.coins.size;
+  $('#coin-n').textContent = got;
   $('#coin-max').textContent = coinTotal;
-  $('#final-coins').textContent = `${state.coins.size}/${coinTotal}`;
+  $('#final-coins').textContent = `${got}/${coinTotal}`;
+  const bonus = $('#bonus'), lockNote = $('#bonus-lock'), playBtn = $('#play-bonus');
+  if (bonus && lockNote && playBtn) {
+    const unlocked = got >= BONUS_COINS;
+    bonus.classList.toggle('is-locked', !unlocked);
+    playBtn.disabled = !unlocked;
+    playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${got}/${BONUS_COINS})`;
+    lockNote.innerHTML = unlocked
+      ? 'Unlocked! Ready to play.'
+      : `${icon('lock')}Collect ${BONUS_COINS} coins across the site to unlock (${got}/${BONUS_COINS} collected).`;
+  }
 }
 function initCoins() {
   const coins = $$('.coin');
@@ -766,10 +871,33 @@ function initCoins() {
       award(200, at);
       bump($('.hud-coins'));
       paintCoins();
+      if (state.coins.size === BONUS_COINS) setTimeout(() => toast('Bug Smash <b>unlocked!</b>'), 450);
       if (state.coins.size === coinTotal) setTimeout(() => { toast('All coins! <b>Star power</b>'); award(1000, { x: innerWidth / 2, y: innerHeight / 2 }, '+1000 PERFECT'); starPower(); }, 500);
     });
   });
   paintCoins();
+}
+
+/* ==========================================================================
+   STAGE NUMBERS
+   --------------------------------------------------------------------------
+   The numbers in the markup are only a starting point. Hiding a stage (the
+   schedule, while we have no timings) would leave a gap in the count, so the
+   visible ones get renumbered here instead. Turn the schedule back on and
+   everything shifts back on its own.
+   ========================================================================== */
+function numberStages() {
+  let i = 0;
+  for (const s of $$('main .stage')) {
+    if (s.hidden) continue;
+    const num = pad(++i);
+    s.dataset.stage = num;
+    const badge = $('.stage-num', s);
+    if (badge) badge.textContent = num;
+    // "Final stage" and "Bonus" are deliberate, so only touch "Stage 0X"
+    const tag = $('.stage-tag', s);
+    if (tag && /^stage\s*\d+$/i.test(tag.textContent.trim())) tag.textContent = `Stage ${num}`;
+  }
 }
 
 /* ==========================================================================
@@ -778,6 +906,19 @@ function initCoins() {
 function initStages() {
   const links = $$('.hud-nav a, .deck a');
   const mark = id => links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+
+  /* the Events link in the nav and the deck lands on the game card, not on the
+     tile grid above it: the grid is the menu, the card is what people came for.
+     The href stays #events so the link still highlights with the stage. */
+  for (const a of $$('.hud-nav a[href="#events"], .deck a[href="#events"]')) {
+    a.addEventListener('click', e => {
+      const card = $('#ev-screen');
+      if (!card) return;
+      e.preventDefault();
+      card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      history.replaceState(null, '', '#events');
+    });
+  }
 
   // which stage is under the middle of the screen
   const spy = new IntersectionObserver(entries => {
@@ -886,7 +1027,7 @@ function initJuice() {
   });
 
   const title = document.title;
-  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '▶ CONTINUE? — InfoFest 2026' : title; });
+  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '▶ CONTINUE? \u2014 InfoFest 2026' : title; });
 }
 
 /* ==========================================================================
@@ -898,11 +1039,13 @@ initHero();
 initCountdown();
 initTickers();
 initAbout();
+initPoints();
 initEvents();
 initSchedule();
+numberStages();
 initTeam();
 initVenue();
-initRegister();
+initRegisterHub();
 initFaq();
 initFooter();
 initCoins();
