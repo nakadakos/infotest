@@ -369,6 +369,7 @@ function initPoints() {
 /* ==========================================================================
    STAGE 02 — EVENTS (character-select screen)
    ========================================================================== */
+let openEvent = null;
 function initEvents() {
   const grid = $('#ev-grid'), screen = $('#ev-screen'), section = $('#events');
   const n = SITE.events.length;
@@ -515,16 +516,25 @@ function initEvents() {
     else if (gridSeen) stopAttract();
   }, { threshold: 0.2 }).observe(grid);
   setInterval(() => { if (attract && gridSeen && inView && !document.hidden) select(cur + 1, false); }, 3200);
+
+  openEvent = id => {
+    const idx = SITE.events.findIndex(e => e.id === id);
+    if (idx < 0) return;
+    stopAttract();
+    if (idx === cur) {
+      sfx.select(); buzz(8);
+      if (!reduced) { screen.classList.remove('swap'); void screen.offsetWidth; screen.classList.add('swap'); }
+    } else {
+      select(idx, true);
+    }
+    screen.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+  };
 }
 
 /* ==========================================================================
    STAGE 03 — SCHEDULE
    ========================================================================== */
-let timelines = [];
 function initSchedule() {
-  // No timetable published yet: keep the stage, but show a "coming soon"
-  // panel rather than invented timings. Fill SITE.schedule and flip
-  // SITE.showSchedule and the real stage map takes over.
   if (!SITE.showSchedule || !SITE.schedule.length) {
     const day = n => new Date(new Date(SITE.start).getTime() + n * 864e5)
       .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
@@ -554,32 +564,91 @@ function initSchedule() {
       ${esc(d.label)}<small>${esc(d.date)}</small>
     </button>`).join('');
 
-  days.innerHTML = SITE.schedule.map((d, i) => `
-    <div class="day" id="day-${i}" role="tabpanel" aria-labelledby="tab-${i}" ${i ? 'hidden' : ''}>
-      <h3 class="day-title"><b>${esc(d.world)}</b><span>${esc(d.label)} · ${esc(d.date)}</span></h3>
-      <div class="tl">
-        <i class="tl-run" aria-hidden="true"></i>
-        <ol class="tl-list">
-          ${d.items.map(it => {
-    const ev = eventById[it.tag];
-    return `<li class="tl-item"${ev ? ` style="--c:${ev.color}"` : ''}>
-              <time>${esc(it.time)}</time>
-              <div>
-                <h4>${esc(it.title)}</h4>
-                <p>${esc(it.note)}</p>
-                <div class="tl-meta">${ev ? `<span class="tag">${esc(ev.code)}</span>` : ''}<span class="where">${icon('pin')}${esc(it.where)}</span></div>
-              </div>
-            </li>`;
-  }).join('')}
-        </ol>
+  const renderMatrix = d => {
+    const totalCols = d.columns.reduce((sum, c) => sum + (c.span || 1), 0);
+    const covered = Array.from({ length: d.slots.length }, () => Array(totalCols).fill(false));
+    const breakByRow = new Map();
+    for (const br of d.breaks || []) {
+      breakByRow.set(br.row, br);
+      for (let r = br.row; r < br.row + (br.span || 1); r++) {
+        covered[r].fill(true);
+      }
+    }
+    const blockAt = new Map();
+    for (const bl of d.blocks || []) {
+      blockAt.set(`${bl.row}:${bl.col}`, bl);
+      for (let r = bl.row; r < bl.row + (bl.span || 1); r++) {
+        for (let c = bl.col; c < bl.col + (bl.cspan || 1); c++) covered[r][c] = true;
+      }
+    }
+
+    const headCols = d.columns.map(c =>
+      `<th scope="col" class="mx-room"${c.span > 1 ? ` colspan="${c.span}"` : ''}>${esc(c.label)}</th>`
+    ).join('');
+
+    const rowsHtml = d.slots.map((slot, r) => {
+      const br = breakByRow.get(r);
+      if (br) {
+        return `<tr class="mx-break-row">
+          <th scope="row" class="mx-time">${esc(slot)}</th>
+          <td class="mx-break" colspan="${totalCols}"${br.span > 1 ? ` rowspan="${br.span}"` : ''}><span>${esc(br.title)}</span></td>
+        </tr>`;
+      }
+      let cells = '';
+      for (let c = 0; c < totalCols; c++) {
+        const bl = blockAt.get(`${r}:${c}`);
+        if (bl) {
+          const ev = eventById[bl.tag];
+          const color = ev?.color || bl.color || '#7d67ad';
+          const topType = bl.type || ev?.kind || '';
+          const inner = `${topType ? `<span class="tag">${esc(topType)}</span>` : ''}<b>${esc(bl.title)}</b>`;
+          cells += `<td class="mx-ev${ev ? ' mx-link' : ''}"${ev ? ` data-ev="${esc(ev.id)}"` : ''}${bl.span > 1 ? ` rowspan="${bl.span}"` : ''}${bl.cspan > 1 ? ` colspan="${bl.cspan}"` : ''} style="--c:${color}">
+            ${ev ? `<button type="button" class="mx-btn" aria-label="View ${esc(bl.title)} in Select your game">${inner}</button>` : inner}
+          </td>`;
+          c += (bl.cspan || 1) - 1;
+        } else if (!covered[r][c]) {
+          cells += `<td class="mx-empty"></td>`;
+        }
+      }
+      return `<tr><th scope="row" class="mx-time">${esc(slot)}</th>${cells}</tr>`;
+    }).join('');
+
+    return `
+      <div class="sched-top">
+        <span>${esc(d.world)}</span>
+        <span>${esc(d.label)} · ${esc(d.date)} · Scroll →</span>
       </div>
+      <div class="sched-wrap">
+        <table class="mx-table">
+          <thead>
+            <tr>
+              <th scope="col" class="mx-time mx-corner">
+                <span class="mx-ax-x">Classroom →</span>
+                <span class="mx-ax-y">↓ Time</span>
+              </th>
+              ${headCols}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  };
+
+  days.innerHTML = SITE.schedule.map((d, i) => `
+    <div class="day frame sched-card" id="day-${i}" role="tabpanel" aria-labelledby="tab-${i}" ${i ? 'hidden' : ''}>
+      ${renderMatrix(d)}
     </div>`).join('');
 
   const tabEls = $$('.day-tab', tabs), panels = $$('.day', days);
   const show = (i, byUser) => {
+    if (byUser && tabEls[i]?.getAttribute('aria-selected') === 'true') return;
     tabEls.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     panels.forEach((p, k) => { p.hidden = k !== i; });
-    updateTimelines();
+    if (!reduced && byUser && panels[i]) {
+      panels[i].classList.remove('swap');
+      void panels[i].offsetWidth;
+      panels[i].classList.add('swap');
+    }
     if (byUser) { sfx.select(); once('day:' + i, 50, centerOf(tabEls[i])); }
   };
   tabs.addEventListener('click', e => { const t = e.target.closest('.day-tab'); if (t) show(tabEls.indexOf(t), true); });
@@ -589,22 +658,10 @@ function initSchedule() {
     const i = (tabEls.findIndex(t => t.getAttribute('aria-selected') === 'true') + dir + tabEls.length) % tabEls.length;
     show(i, true); tabEls[i].focus();
   });
-
-  timelines = $$('.tl', days).map(tl => ({ tl, items: $$('.tl-item', tl) }));
-}
-
-/* the progress beam + mascot follow the scroll down each day's timeline */
-function updateTimelines() {
-  const anchor = innerHeight * 0.58;
-  for (const { tl, items } of timelines) {
-    if (!tl.offsetParent) continue;
-    const r = tl.getBoundingClientRect();
-    if (r.bottom < -200 || r.top > innerHeight + 200) continue;
-    const p = reduced ? 1 : clamp((anchor - r.top) / r.height, 0, 1);
-    tl.style.setProperty('--p', p.toFixed(4));
-    const y = r.height * p;
-    for (const it of items) it.classList.toggle('on', it.offsetTop + 14 <= y);
-  }
+  days.addEventListener('click', e => {
+    const el = e.target.closest('[data-ev]');
+    if (el && openEvent) openEvent(el.dataset.ev);
+  });
 }
 
 /* ==========================================================================
@@ -979,7 +1036,6 @@ function initStages() {
         el.style.setProperty('--py', ((r.top - vh * 0.3) * -0.1).toFixed(1) + 'px');
       }
     }
-    updateTimelines();
   };
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', onScroll, { passive: true });

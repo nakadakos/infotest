@@ -32,9 +32,8 @@ export const SITE = {
   start: '2026-12-11T09:00:00+05:30',
   dateLabel: '11\u201312 DEC 2026',
 
-  /* The brochure has no full timetable yet. Flip to true once `schedule`
-     below holds the real timings. */
-  showSchedule: false,
+  /* Official schedule from schedule.pdf */
+  showSchedule: true,
 
   /* ------------------------------------------------------------------ */
   /* REGISTRATION — two Google Forms                                     */
@@ -510,7 +509,7 @@ export const SITE = {
 
     /* ------------------------------ GAMING ------------------------------ */
     {
-      id: 'valorant', code: 'VAL', icon: 'target', color: '#ff3da6',
+      id: 'valorant', code: 'VAL', icon: 'target', color: '#ff5252',
       name: 'Valorant', kind: '5v5 Tournament',
       category: 'gaming', form: 'gaming', rarity: '',
       blurb: 'Five players and two days of knockout Valorant. Sixteen teams fight through matches on Day 1 and Day 2 until only two squads remain for the grand finale. Bring your own headset and splitter and lock in your agents.',
@@ -668,10 +667,124 @@ export const SITE = {
   },
 
   /* ------------------------------------------------------------------ */
-  /* SCHEDULE — not published yet (showSchedule: false above)            */
-  /* TODO: real timings from the core team, then flip showSchedule       */
+  /* SCHEDULE — "STAGE MAP" (horizontal matrix from schedule.pdf)       */
   /* ------------------------------------------------------------------ */
-  schedule: [],
+  schedule: [
+    {
+      label: 'Day 1',
+      date: '11 Dec',
+      world: 'World 1',
+      slots: [
+        '9:30 \u2013 10:00',
+        '10:00 \u2013 10:30',
+        '10:30 \u2013 11:00',
+        '11:00 \u2013 11:30',
+        '11:30 \u2013 12:00',
+        '12:00 \u2013 12:30',
+        '12:30 \u2013 1:00',
+        '1:00 \u2013 1:30',
+        '1:30 \u2013 2:00',
+        '2:00 \u2013 2:30',
+        '2:30 \u2013 3:00',
+        '3:00 \u2013 3:30',
+        '3:30 \u2013 4:00',
+        '4:00 \u2013 4:30',
+        '4:30 \u2013 5:00',
+      ],
+      columns: [
+        { label: 'Auditorium', span: 2 },
+        { label: 'FF8' },
+        { label: 'CS9' },
+        { label: 'CF1' },
+        { label: 'CF9' },
+        { label: 'FF3' },
+        { label: 'CG10' },
+        { label: 'GF3' },
+        { label: 'FF4+GBS' },
+        { label: 'GF5' },
+      ],
+      breaks: [
+        { row: 8, span: 2, title: 'Lunch Break' },
+      ],
+      blocks: [
+        { col: 0, row: 0, span: 3, title: 'Registrations', color: '#F5E611' },
+        { col: 1, row: 1, span: 2, title: 'Inaugural', color: '#F5E611' },
+
+        { col: 2, row: 3, span: 5, type: 'Quiz', title: 'Quizcade', tag: 'quizcade' },
+        { col: 3, row: 3, span: 5, type: 'Hackathon', title: 'Hack Quest', tag: 'hack-quest' },
+        { col: 4, row: 3, span: 5, type: '5v5 Tournament', title: 'Valorant', tag: 'valorant' },
+        { col: 5, row: 3, span: 5, type: 'Prompt Engineering', title: 'Mind Over Model', tag: 'mind-over-model' },
+        { col: 6, row: 3, span: 5, type: 'Point Based Game', title: 'Sprite Flight', tag: 'sprite-flight' },
+        { col: 7, row: 3, span: 5, type: 'System Blueprints', title: 'Stage Zero', tag: 'stage-zero' },
+        { col: 8, row: 3, span: 5, type: 'Line Follower', title: 'Arcade Drift', tag: 'arcade-drift' },
+        { col: 9, row: 3, span: 5, type: 'Treasure Hunt', title: 'Coin Digger', tag: 'coin-digger' },
+        { col: 10, row: 3, span: 5, type: 'Surprise Event', title: 'Hidden Stage', tag: 'hidden-stage' },
+
+        { col: 2, row: 10, span: 2, type: 'Quiz', title: 'Quizcade', tag: 'quizcade' },
+        { col: 3, row: 10, span: 5, type: 'Hackathon', title: 'Hack Quest', tag: 'hack-quest' },
+        { col: 4, row: 10, span: 5, type: '5v5 Tournament', title: 'Valorant', tag: 'valorant' },
+        { col: 5, row: 10, span: 4, type: 'Prompt Engineering', title: 'Mind Over Model', tag: 'mind-over-model' },
+        { col: 7, row: 10, span: 2, type: 'System Blueprints', title: 'Stage Zero', tag: 'stage-zero' },
+        { col: 8, row: 10, span: 4, type: 'Line Follower', title: 'Arcade Drift', tag: 'arcade-drift' },
+        { col: 9, row: 10, span: 4, type: 'Treasure Hunt', title: 'Coin Digger', tag: 'coin-digger' },
+        { col: 10, row: 10, span: 2, type: 'Surprise Event', title: 'Hidden Stage', tag: 'hidden-stage' },
+      ],
+    },
+    {
+      label: 'Day 2',
+      date: '12 Dec',
+      world: 'World 2',
+      slots: [
+        '9:30 \u2013 10:00',
+        '10:00 \u2013 10:30',
+        '10:30 \u2013 11:00',
+        '11:00 \u2013 11:30',
+        '11:30 \u2013 12:00',
+        '12:00 \u2013 12:30',
+        '12:30 \u2013 1:00',
+        '1:00 \u2013 1:30',
+        '1:30 \u2013 2:00',
+        '2:00 \u2013 2:30',
+        '2:30 \u2013 3:00',
+        '3:00 \u2013 3:30',
+        '3:30 \u2013 4:00',
+        '4:00 onwards',
+      ],
+      columns: [
+        { label: 'Auditorium' },
+        { label: 'FF8' },
+        { label: 'CS9' },
+        { label: 'CS1' },
+        { label: 'CF1' },
+        { label: 'FF3' },
+        { label: 'CG10' },
+        { label: 'GF3' },
+        { label: 'FF1' },
+      ],
+      breaks: [
+        { row: 7, span: 2, title: 'Lunch Break' },
+        { row: 13, span: 1, title: 'Closing & Prize Ceremony' },
+      ],
+      blocks: [
+        { col: 0, row: 0, span: 3, title: 'Registrations', color: '#F5E611' },
+        { col: 2, row: 0, span: 7, type: 'Hackathon (Cont.)', title: 'Hack Quest', tag: 'hack-quest' },
+
+        { col: 4, row: 1, span: 6, type: '5v5 Tournament', title: 'Valorant', tag: 'valorant' },
+        { col: 6, row: 1, span: 6, type: 'Code Relay', title: 'Turbo Code', tag: 'turbo-code' },
+        { col: 8, row: 1, span: 6, type: 'CTF (Online)', title: 'Capture the Coin', tag: 'capture-the-coin' },
+
+        { col: 1, row: 3, span: 4, type: 'Business Pitch', title: 'Pac-A-Pitch', tag: 'pac-a-pitch' },
+        { col: 3, row: 3, span: 4, type: 'Battle Royale', title: 'BGMI', tag: 'bgmi' },
+        { col: 5, row: 3, span: 4, type: '1v1 on PS5', title: 'FIFA', tag: 'fifa' },
+        { col: 7, row: 3, span: 4, type: 'Mascot', title: 'Arcade Avatar', tag: 'arcade-avatar' },
+
+        { col: 1, row: 9, span: 4, type: 'Business Pitch', title: 'Pac-A-Pitch', tag: 'pac-a-pitch' },
+        { col: 3, row: 9, span: 4, type: 'Battle Royale', title: 'BGMI', tag: 'bgmi' },
+        { col: 4, row: 9, span: 4, type: '5v5 Tournament', title: 'Valorant', tag: 'valorant' },
+        { col: 5, row: 9, span: 3, type: '1v1 on PS5', title: 'FIFA', tag: 'fifa' },
+      ],
+    },
+  ],
 
   /* ------------------------------------------------------------------ */
   /* CREW                                                                */
