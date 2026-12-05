@@ -443,6 +443,16 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
 .about-theme-btn:hover, .about-theme-btn:focus-visible { transform: rotate(-2.5deg) scale(1.04); }
 .about-theme-btn:active { transform: rotate(-1deg) scale(.98); }
 .about-theme { position: relative; z-index: 2; display: grid; justify-items: center; gap: 6px; font-size: clamp(16px, 4.4vw, 32px); text-align: center; }
+.about-theme > span {
+  background-image:
+    linear-gradient(rgba(23, 6, 48, .18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 6, 48, .18) 1px, transparent 1px),
+    linear-gradient(180deg, #fffe03 10%, #fdba08 55%, #fc7006 92%);
+}
+.about-theme > span::before {
+  color: #000; -webkit-text-fill-color: #000; -webkit-text-stroke: 3px #000;
+  text-shadow: -1px 1px 0 #000, -2px 2px 0 #000, -3px 3px 0 #4d1b00, 0 6px 14px rgba(0, 0, 0, .6);
+}
 .theme-mario {
   position: absolute; left: 50%; top: -4px; z-index: 1; pointer-events: none; opacity: 0;
   width: clamp(40px, 8vw, 54px); height: auto; margin-left: calc(clamp(40px, 8vw, 54px) / -2);
@@ -1194,6 +1204,10 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
 
   .about-grid { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; gap: 60px; }
   .about-art { display: block; }
+  .about-theme > span::before {
+    -webkit-text-stroke-width: 5px;
+    text-shadow: -2px 2px 0 #000, -4px 4px 0 #000, -5px 5px 0 #4d1b00, 0 8px 18px rgba(0, 0, 0, .6);
+  }
   .rules-link { display: inline-flex; margin: 15px 3px 3px; }
   .rb-title { text-align: left; }
   .howto { margin-top: 34px; }
