@@ -56,6 +56,7 @@ let shown = state.score;
 let scoreRaf = 0;
 let coinTotal = 0;
 const BONUS_COINS = 5;
+const BRICK_COINS = 7;
 
 const save = () => { store.set('score', state.score); store.set('coins', [...state.coins]); store.set('flags', [...state.flags]); };
 const rank = s => (s >= 9000 ? 'S' : s >= 6000 ? 'A' : s >= 3500 ? 'B' : s >= 1500 ? 'C' : 'D');
@@ -705,12 +706,14 @@ function initTeam() {
     </p>`;
   const card = (m, i, slot, level) => {
     const c = tints[i % tints.length];
-    const face = m.photo
-      ? `<img class="photo" src="${esc(m.photo)}" alt="" loading="lazy">`
-      : `<img src="${avatarURL(m.name + '|' + m.role + '|' + i, c)}" alt="" width="88" height="88">`;
+    const sprite = `<img class="pc-icon" src="${avatarURL(m.name + '|' + m.role + '|' + i, c)}" alt="" width="88" height="88">`;
+    const hasPhoto = SITE.showCrewPhotos && m.photo;
+    const face = hasPhoto
+      ? `${sprite}<img class="photo pc-photo" src="${esc(m.photo)}" alt="${esc(m.name)}" width="500" height="772" loading="lazy">`
+      : sprite;
     return `<article class="pc" data-rv style="--c:${c};--rv-i:${i % 4};--d:${-((i * 137) % 900)}ms">
       <div class="pc-top"><span>${slot}</span><span>${level}</span></div>
-      <div class="pc-ava">${face}</div>
+      <div class="pc-ava${hasPhoto ? ' is-screen' : ''}">${face}</div>
       <h4 class="pc-name">${esc(m.name)}</h4>
       <p class="pc-role">${esc(m.role)}</p>
       ${contact(m)}
@@ -889,6 +892,51 @@ function initFaq() {
     const { openGame } = await import('./game.js');
     openGame({ sfx, buzz, onFinish: points => { if (points > 0) award(points, { x: innerWidth / 2, y: innerHeight / 2 }, `+${points} BONUS`); } });
   });
+
+  $('#play-brick').addEventListener('click', async () => {
+    if (state.coins.size < BRICK_COINS) {
+      toast(`Collect ${BRICK_COINS} coins to unlock (${state.coins.size}/${BRICK_COINS})`);
+      return;
+    }
+    const { openBrickBlast } = await import('./brickblast.js');
+    openBrickBlast({ sfx, buzz, onFinish: points => { if (points > 0) award(points, { x: innerWidth / 2, y: innerHeight / 2 }, `+${points} BRICK BLAST`); } });
+  });
+}
+
+/* ==========================================================================
+   SPONSORS
+   ========================================================================== */
+function initSponsors() {
+  const section = $('#sponsors');
+  if (section) section.hidden = !SITE.showSponsors;
+  if (!SITE.showSponsors) return;
+  const S = SITE.sponsors;
+  const host = $('#sponsors-list');
+  if (!S || !host) return;
+  const note = $('#sponsors-note');
+  if (note && S.note) note.textContent = S.note;
+  const tints = ['#F5E611', '#ff3da6', '#35c8f0', '#5ee6a8', '#F5A80C', '#b78bff'];
+  host.innerHTML = S.groups.map((g, gi) => {
+    const gridCls = g.variant === 'logo' ? 'sp-logos' : g.variant === 'name' ? 'sp-names' : '';
+    return `
+    <div class="sp-group">
+      ${g.title ? `<h3 class="crew-title">${esc(g.title)}</h3>` : ''}
+      <div class="sp-grid ${gridCls}">
+        ${g.items.map((item, i) => {
+          const c = tints[(gi * 2 + i) % tints.length];
+          const cls = `sp-card${item.logo ? ' has-logo' : ''}`;
+          const body = `
+            ${item.tier ? `<span class="sp-tier">${esc(item.tier)}</span>` : ''}
+            ${item.logo ? `<div class="sp-logo"><img src="${esc(item.logo)}" alt="${esc(item.name)} logo" loading="lazy"></div>` : ''}
+            <h4 class="sp-name">${esc(item.name)}</h4>
+            ${item.blurb ? `<p class="sp-blurb">${esc(item.blurb)}</p>` : ''}`;
+          return item.url
+            ? `<a class="${cls}" href="${esc(item.url)}" target="_blank" rel="noopener" data-rv style="--c:${c};--rv-i:${i % 4}">${body}</a>`
+            : `<article class="${cls}" data-rv style="--c:${c};--rv-i:${i % 4}">${body}</article>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
 }
 
 /* ==========================================================================
@@ -921,16 +969,19 @@ function paintCoins() {
   $('#coin-n').textContent = got;
   $('#coin-max').textContent = coinTotal;
   $('#final-coins').textContent = `${got}/${coinTotal}`;
-  const bonus = $('#bonus'), lockNote = $('#bonus-lock'), playBtn = $('#play-bonus');
-  if (bonus && lockNote && playBtn) {
-    const unlocked = got >= BONUS_COINS;
-    bonus.classList.toggle('is-locked', !unlocked);
+  const paintBonus = (boxId, lockId, btnId, need) => {
+    const box = $(boxId), lockNote = $(lockId), playBtn = $(btnId);
+    if (!box || !lockNote || !playBtn) return;
+    const unlocked = got >= need;
+    box.classList.toggle('is-locked', !unlocked);
     playBtn.disabled = !unlocked;
-    playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${got}/${BONUS_COINS})`;
+    playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${got}/${need})`;
     lockNote.innerHTML = unlocked
       ? 'Unlocked! Ready to play.'
-      : `${icon('lock')}Collect ${BONUS_COINS} coins across the site to unlock (${got}/${BONUS_COINS} collected).`;
-  }
+      : `${icon('lock')}Collect ${need} coins across the site to unlock (${got}/${need} collected).`;
+  };
+  paintBonus('#bonus', '#bonus-lock', '#play-bonus', BONUS_COINS);
+  paintBonus('#brick-bonus', '#brick-lock', '#play-brick', BRICK_COINS);
 }
 function initCoins() {
   const coins = $$('.coin');
@@ -950,6 +1001,7 @@ function initCoins() {
       bump($('.hud-coins'));
       paintCoins();
       if (state.coins.size === BONUS_COINS) setTimeout(() => toast('Bug Smash <b>unlocked!</b>'), 450);
+      if (state.coins.size === BRICK_COINS) setTimeout(() => toast('Brick Blast <b>unlocked!</b>'), 450);
       if (state.coins.size === coinTotal) setTimeout(() => { toast('All coins! <b>Star power</b>'); award(1000, { x: innerWidth / 2, y: innerHeight / 2 }, '+1000 PERFECT'); starPower(); }, 500);
     });
   });
@@ -1119,6 +1171,7 @@ initAbout();
 initPoints();
 initEvents();
 initSchedule();
+initSponsors();
 numberStages();
 initTeam();
 initVenue();

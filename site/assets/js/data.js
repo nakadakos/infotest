@@ -34,6 +34,10 @@ export const SITE = {
 
   /* Official schedule from schedule.pdf */
   showSchedule: true,
+  /* Flip to true once real sponsors and logos are ready */
+  showSponsors: false,
+  /* Flip to false to show only pixel icons instead of crew photo glitch screens */
+  showCrewPhotos: false,
 
   /* ------------------------------------------------------------------ */
   /* REGISTRATION — two Google Forms                                     */
@@ -804,7 +808,7 @@ export const SITE = {
     students: [
       { name: 'Anosh Chodankar', role: 'Student Coordinator', email: 'mca2025.2510.anosh@unigoa.ac.in', phone: '+91 87675 46905' },
       { name: 'Masoom Shaikh', role: 'Student Coordinator', email: 'mscids2024.masoom@unigoa.ac.in', phone: '+91 87672 91710' },
-      { name: 'Chandrakant Tamoskar', role: 'Student Coordinator', email: 'mca2025.2515.chandrakant@unigoa.ac.in', phone: '+91 89999 89824' },
+      { name: 'Chandrakant Tamoskar', role: 'Student Coordinator', email: 'mca2025.2515.chandrakant@unigoa.ac.in', phone: '+91 89999 89824', photo: 'assets/img/chandrakant.webp' },
     ],
     /* The core committee, straight off the team's own poster. Names only,
        no contact details — the public point of contact stays the student
@@ -838,4 +842,31 @@ export const SITE = {
     { q: 'Is food provided?', a: 'Breakfast, lunch and dinner for hackathon participants. Refreshments will be provided for all participants on Day 1, alongside food stalls set up at the event venue.' },
     { q: 'I am coming from out of state. Is there accommodation?', a: 'Tell the organisers immediately after you register  call the Student Coordinator and email infofest@unigoa.ac.in with your request.' },
   ],
+
+  /* ------------------------------------------------------------------ */
+  /* SPONSORS & WELL WISHERS — "POWER-UPS" (dummy placeholders)         */
+  /* Mix logo entries and name-only entries in the same grid.           */
+  /* ------------------------------------------------------------------ */
+  sponsors: {
+    note: 'The sponsors and well-wishers keeping the arcade running. Placeholder entries below — swap in real names and logos.',
+    groups: [
+      {
+        title: '',
+        variant: 'mixed',
+        items: [
+          {
+            name: 'PixelForge Labs',
+            tier: 'Sponsor',
+            blurb: 'Placeholder copy: backing developer tooling, cloud sandboxes, and student hackathons across the fest.',
+            logo: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><rect x="4" y="4" width="56" height="56" fill="#ff3da6"/><rect x="16" y="16" width="32" height="32" fill="#12041f"/><rect x="24" y="24" width="16" height="16" fill="#F5E611"/><text x="74" y="38" fill="#F5F2F7" font-family="monospace" font-size="18" font-weight="bold">PIXELFORGE</text></svg>'),
+          },
+          { name: 'Goa Tech Collective', tier: 'Well Wisher', blurb: 'Placeholder copy: connecting student engineers and creators across colleges.' },
+          { name: 'RetroByte Cafe', tier: 'Well Wisher', blurb: 'Placeholder copy: keeping players fueled through both days.' },
+          { name: 'CodeCraft Alumni', tier: 'Well Wisher', blurb: 'Placeholder copy: supporting student-led innovation at Goa University.' },
+          { name: 'Arcade Guild Goa', tier: 'Well Wisher', blurb: 'Placeholder copy: cheering on every participant at InfoFest 2026.' },
+          { name: 'ByteCraft Mentors', tier: 'Well Wisher', blurb: 'Placeholder copy: backing student builders, gamers, and creators.' },
+        ],
+      },
+    ],
+  },
 };

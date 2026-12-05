@@ -70,6 +70,16 @@ class Sfx {
   stage()  { this.seq([392, 523, 659], 0.06, { vol: 0.06, type: 'triangle' }); }
   start()  { this.seq([523, 659, 784, 1047], 0.075, { vol: 0.08 }); }
   power()  { this.seq([523, 659, 784, 1047, 1319, 1568, 2093], 0.06, { vol: 0.08 }); }
+  paddle() { this.tone(360, 0.055, { to: 520, vol: 0.08 }); }
+  wall()   { this.tone(620, 0.03, { type: 'triangle', vol: 0.045 }); }
+  brick(streak = 0) {
+    const scale = [440, 494, 554, 659, 740, 880, 988, 1109, 1319];
+    const f = scale[Math.min(Math.max(0, streak - 1), scale.length - 1)];
+    this.tone(f, 0.075, { vol: 0.085, to: f * 1.18 });
+  }
+  powerup() { this.seq([587, 784, 988, 1175], 0.045, { vol: 0.08 }); }
+  life()    { this.seq([659, 784, 1319, 1047, 1175, 1568], 0.055, { vol: 0.075 }); }
+  fire()    { this.tone(240, 0.08, { type: 'sawtooth', to: 95, vol: 0.07 }); }
   squash() { this.tone(520, 0.09, { to: 110, vol: 0.09 }); }
   hurt()   { this.tone(180, 0.22, { type: 'sawtooth', to: 70, vol: 0.09 }); }
   error()  { this.tone(150, 0.16, { type: 'sawtooth', vol: 0.07 }); this.tone(110, 0.2, { type: 'sawtooth', vol: 0.07, delay: 0.12 }); }
