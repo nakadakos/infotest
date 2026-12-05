@@ -222,6 +222,7 @@ export const SITE = {
         { name: 'Vignesh Raul', phone: '+91 80101 52659' },
       ],
       rules: [
+        'Maximum 2 members per team.',
         'You get a problem statement and produce a system design document in 2 hours.',
         'The document must cover: functional & non-functional requirements; high-level architecture with data flow / component diagrams; database schema; tech stack with justification; edge cases, security & scalability. It is judged on the same.',
         'Work exclusively on the lab PCs provided. Personal laptops, phones, mobile hotspots, VPNs and bypass tools are not allowed.',

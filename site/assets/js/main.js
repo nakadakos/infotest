@@ -340,6 +340,20 @@ function initAbout() {
     });
     art.addEventListener('pointerleave', () => { sticker.style.transform = ''; });
   }
+
+  const themeBtn = $('#theme-btn');
+  if (themeBtn) {
+    const mario = $('.theme-mario', themeBtn);
+    themeBtn.addEventListener('click', () => {
+      const at = centerOf(themeBtn);
+      if (!reduced) {
+        if (mario) { mario.classList.remove('jump'); void mario.offsetWidth; mario.classList.add('jump'); }
+        fx.burst(at.x, at.y, { n: 16, colors: ['#F5E611', '#ff3da6', '#35c8f0', '#b78bff'] });
+      }
+      sfx.coin(); buzz(12);
+      once('theme', 250, at, '+250 ARCADEVERSE!');
+    });
+  }
 }
 
 /* ==========================================================================
