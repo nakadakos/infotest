@@ -844,27 +844,46 @@ export const SITE = {
   ],
 
   /* ------------------------------------------------------------------ */
-  /* SPONSORS & WELL WISHERS — "POWER-UPS" (dummy placeholders)         */
-  /* Mix logo entries and name-only entries in the same grid.           */
+  /* SPONSORS & WELL WISHERS — "POWER-UPS"                              */
+  /* Mix logo, VIP portrait/emblem (`image`), and name-only entries.    */
   /* ------------------------------------------------------------------ */
   sponsors: {
-    note: 'The sponsors and well-wishers keeping the arcade running. Placeholder entries below — swap in real names and logos.',
+    note: 'The sponsors and well-wishers keeping the arcade running.',
     groups: [
       {
         title: '',
         variant: 'mixed',
         items: [
           {
-            name: 'PixelForge Labs',
-            tier: 'Sponsor',
-            blurb: 'Placeholder copy: backing developer tooling, cloud sandboxes, and student hackathons across the fest.',
-            logo: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><rect x="4" y="4" width="56" height="56" fill="#ff3da6"/><rect x="16" y="16" width="32" height="32" fill="#12041f"/><rect x="24" y="24" width="16" height="16" fill="#F5E611"/><text x="74" y="38" fill="#F5F2F7" font-family="monospace" font-size="18" font-weight="bold">PIXELFORGE</text></svg>'),
+            name: 'TriShield Systems Private Limited',
+            tier: 'Official Sponsor',
+            blurb: 'Sponsoring InfoFest 2026 — Defeat the Default.',
+            // Add `logo: 'assets/img/...'` and `url: 'https://...'` if provided later.
           },
-          { name: 'Goa Tech Collective', tier: 'Well Wisher', blurb: 'Placeholder copy: connecting student engineers and creators across colleges.' },
-          { name: 'RetroByte Cafe', tier: 'Well Wisher', blurb: 'Placeholder copy: keeping players fueled through both days.' },
-          { name: 'CodeCraft Alumni', tier: 'Well Wisher', blurb: 'Placeholder copy: supporting student-led innovation at Goa University.' },
-          { name: 'Arcade Guild Goa', tier: 'Well Wisher', blurb: 'Placeholder copy: cheering on every participant at InfoFest 2026.' },
-          { name: 'ByteCraft Mentors', tier: 'Well Wisher', blurb: 'Placeholder copy: backing student builders, gamers, and creators.' },
+          {
+            name: 'Dr. Pramod Sawant',
+            tier: 'Well Wisher',
+            image: 'assets/img/ww-pramod-sawant.webp',
+            blurb: 'Hon\'ble Chief Minister, Govt. of Goa · Dept. of Information & Publicity',
+          },
+          {
+            name: 'Shri Atanasio Monserrate',
+            tier: 'Well Wisher',
+            image: 'assets/img/ww-atanasio-monserrate.webp',
+            blurb: 'Minister for Labour, Revenue & Waste Management, Govt. of Goa · MLA - Panaji Constituency',
+          },
+          {
+            name: 'Shri Kedar Naik',
+            tier: 'Well Wisher',
+            image: 'assets/img/ww-kedar-naik.webp',
+            blurb: 'Hon\'ble MLA Saligao Constituency · Chairman - Goa Tourism Development Corporation',
+          },
+          {
+            name: 'Dr. Chandrakant P. Shetye',
+            tier: 'Well Wisher',
+            image: 'assets/img/ww-chandrakant-shetye.webp',
+            blurb: 'Hon\'ble MLA Bicholim Constituency · Chairman - Goa Infotech Corporation Ltd.',
+          },
         ],
       },
     ],

@@ -924,9 +924,10 @@ function initSponsors() {
       <div class="sp-grid ${gridCls}">
         ${g.items.map((item, i) => {
           const c = tints[(gi * 2 + i) % tints.length];
-          const cls = `sp-card${item.logo ? ' has-logo' : ''}`;
+          const cls = `sp-card${item.logo || item.image ? ' has-logo' : ''}`;
           const body = `
             ${item.tier ? `<span class="sp-tier">${esc(item.tier)}</span>` : ''}
+            ${item.image ? `<div class="sp-media"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>` : ''}
             ${item.logo ? `<div class="sp-logo"><img src="${esc(item.logo)}" alt="${esc(item.name)} logo" loading="lazy"></div>` : ''}
             <h4 class="sp-name">${esc(item.name)}</h4>
             ${item.blurb ? `<p class="sp-blurb">${esc(item.blurb)}</p>` : ''}`;
