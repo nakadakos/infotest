@@ -291,6 +291,8 @@ function initTickers() {
   };
   fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Register now']);
   fill($('#ticker2'), ['Insert coin', 'Player 1 ready?', ...SITE.events.map(e => e.name), 'High score awaits', SITE.dateLabel]);
+  const schedTicker = $('#sched-ticker');
+  if (schedTicker) fill(schedTicker, Array(4).fill('Schedule is live \u00b7 View stage map'));
 }
 
 /* ==========================================================================
@@ -445,7 +447,7 @@ function initEvents() {
         : `<a class="btn" href="#register" data-join="${esc(e.id)}">How to register</a>`}
           <button class="ss-nav" type="button" data-nav="1" aria-label="Next event">${icon('arrow')}</button>
         </div>
-        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · closes ${esc(SITE.registration.deadline)}</p>` : ''}
+        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · closes ${esc(form.deadline || SITE.registration.deadline)}</p>` : ''}
       </div>
     </div>`;
   };
@@ -535,7 +537,12 @@ function initEvents() {
    STAGE 03 — SCHEDULE
    ========================================================================== */
 function initSchedule() {
-  if (!SITE.showSchedule || !SITE.schedule.length) {
+  const ready = Boolean(SITE.showSchedule && SITE.schedule.length);
+  const dl = $('#schedule .sched-dl');
+  if (dl) dl.hidden = !ready;
+  const banner = $('.sched-banner');
+  if (banner) banner.hidden = !ready;
+  if (!ready) {
     const day = n => new Date(new Date(SITE.start).getTime() + n * 864e5)
       .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
     $('#day-tabs').hidden = true;
@@ -807,7 +814,7 @@ function initRegisterHub() {
                 ${live
         ? `<a class="btn btn-start" href="${esc(f.url)}" target="_blank" rel="noopener" data-reg="${esc(f.id)}"><span class="btn-arrow" aria-hidden="true"></span>Open form</a>`
         : `<button class="btn btn-start" type="button" disabled><span class="btn-arrow" aria-hidden="true"></span>Opening soon</button>`}
-                <p class="rf-deadline">Closes <b>${esc(R.deadline)}</b></p>
+                <p class="rf-deadline">Closes <b>${esc(f.deadline || R.deadline)}</b></p>
               </div>
             </div>
           </div>
