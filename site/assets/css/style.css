@@ -816,7 +816,7 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
   opacity: 0;
   background: repeating-linear-gradient(0deg, rgba(53, 200, 240, .5) 0 3px, rgba(255, 61, 166, .45) 3px 6px, transparent 6px 14px, rgba(245, 230, 17, .35) 14px 16px, transparent 16px 26px);
   mix-blend-mode: screen;
-  animation: screen-static 7s steps(1, end) infinite;
+  animation: screen-static 12s steps(1, end) infinite;
 }
 .pc-ava.is-screen::after {
   background:
@@ -825,56 +825,57 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
 }
 .pc-ava.is-screen .pc-icon {
   grid-area: 1 / 1; position: relative; z-index: 1;
-  animation: idle 1s steps(2, jump-none) infinite, screen-icon 7s steps(1, end) infinite;
+  animation: idle 1s steps(2, jump-none) infinite, screen-icon 12s steps(1, end) infinite;
   animation-delay: var(--d, 0s), 0s;
 }
 .pc-ava.is-screen .pc-photo {
   position: absolute; inset: 0; z-index: 2; opacity: 0;
+  padding-top: 6px;
   object-position: 50% 6%;
   filter: contrast(1.06) saturate(1.06);
-  animation: screen-photo 7s steps(1, end) infinite;
+  animation: screen-photo 12s steps(1, end) infinite;
 }
 @keyframes idle { 50% { transform: translateY(-5px); } }
 @keyframes screen-icon {
-  0%, 33.9% { opacity: 1; clip-path: none; transform: none; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .5)); }
-  34% { opacity: 1; clip-path: inset(12% 0 42% 0); transform: translateX(-6px); filter: hue-rotate(90deg) saturate(3) contrast(1.8); }
-  35.5% { opacity: .85; clip-path: inset(56% 0 8% 0); transform: translateX(8px); filter: brightness(1.7); }
-  37% { opacity: 0; }
-  39% { opacity: .75; clip-path: inset(28% 0 25% 0); transform: translateX(5px) skewX(-6deg); filter: hue-rotate(-90deg) contrast(1.6); }
-  40.5%, 86.9% { opacity: 0; clip-path: none; transform: none; }
-  87% { opacity: .9; clip-path: inset(20% 0 36% 0); transform: translateX(6px); filter: hue-rotate(110deg) contrast(1.7); }
-  89% { opacity: .35; clip-path: inset(54% 0 12% 0); transform: translateX(-7px); }
-  91% { opacity: 1; clip-path: inset(8% 0 46% 0); transform: translateX(-5px) skewX(5deg); filter: hue-rotate(120deg) brightness(1.5); }
-  93%, 100% { opacity: 1; clip-path: none; transform: none; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .5)); }
+  0%, 41.9% { opacity: 1; clip-path: none; transform: none; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .5)); }
+  42% { opacity: 1; clip-path: inset(12% 0 42% 0); transform: translateX(-6px); filter: hue-rotate(90deg) saturate(3) contrast(1.8); }
+  43% { opacity: .85; clip-path: inset(56% 0 8% 0); transform: translateX(8px); filter: brightness(1.7); }
+  44% { opacity: 0; }
+  45% { opacity: .75; clip-path: inset(28% 0 25% 0); transform: translateX(5px) skewX(-6deg); filter: hue-rotate(-90deg) contrast(1.6); }
+  46%, 91.9% { opacity: 0; clip-path: none; transform: none; }
+  92% { opacity: .9; clip-path: inset(20% 0 36% 0); transform: translateX(6px); filter: hue-rotate(110deg) contrast(1.7); }
+  93.5% { opacity: .35; clip-path: inset(54% 0 12% 0); transform: translateX(-7px); }
+  95% { opacity: 1; clip-path: inset(8% 0 46% 0); transform: translateX(-5px) skewX(5deg); filter: hue-rotate(120deg) brightness(1.5); }
+  96.5%, 100% { opacity: 1; clip-path: none; transform: none; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .5)); }
 }
 @keyframes screen-photo {
-  0%, 35.4% { opacity: 0; clip-path: none; transform: none; }
-  35.5% { opacity: .85; clip-path: inset(24% 0 30% 0); transform: translateX(-8px); filter: drop-shadow(-4px 0 0 #35c8f0) drop-shadow(4px 0 0 #ff3da6) contrast(1.4); }
-  37% { opacity: 1; clip-path: inset(6% 0 54% 0); transform: translateX(6px); filter: brightness(1.6) contrast(1.4); }
-  39% { opacity: .4; clip-path: inset(38% 0 16% 0); transform: translateX(-5px) skewX(-6deg); filter: hue-rotate(60deg) contrast(1.5); }
-  41% { opacity: 1; clip-path: inset(42% 0 10% 0); transform: translateX(3px); filter: drop-shadow(-3px 0 0 #ff3da6) drop-shadow(3px 0 0 #35c8f0); }
-  42.5%, 63.9% { opacity: 1; clip-path: none; transform: none; filter: contrast(1.06) saturate(1.06); }
-  64% { opacity: .92; clip-path: inset(15% 0 60% 0); transform: translateX(-3px); filter: brightness(1.25); }
-  65%, 84.9% { opacity: 1; clip-path: none; transform: none; filter: contrast(1.06) saturate(1.06); }
-  85% { opacity: 1; clip-path: inset(18% 0 38% 0); transform: translateX(7px); filter: hue-rotate(-70deg) brightness(1.5); }
-  87% { opacity: .45; clip-path: inset(44% 0 10% 0); transform: translateX(-7px) skewX(6deg); filter: drop-shadow(-4px 0 0 #35c8f0) drop-shadow(4px 0 0 #ff3da6); }
-  89% { opacity: .8; clip-path: inset(60% 0 5% 0); transform: translateX(5px); filter: brightness(1.6); }
-  91%, 100% { opacity: 0; clip-path: none; transform: none; }
+  0%, 42.9% { opacity: 0; clip-path: none; transform: none; }
+  43% { opacity: .85; clip-path: inset(24% 0 30% 0); transform: translateX(-8px); filter: drop-shadow(-4px 0 0 #35c8f0) drop-shadow(4px 0 0 #ff3da6) contrast(1.4); }
+  44% { opacity: 1; clip-path: inset(6% 0 54% 0); transform: translateX(6px); filter: brightness(1.6) contrast(1.4); }
+  45% { opacity: .4; clip-path: inset(38% 0 16% 0); transform: translateX(-5px) skewX(-6deg); filter: hue-rotate(60deg) contrast(1.5); }
+  46% { opacity: 1; clip-path: inset(42% 0 10% 0); transform: translateX(3px); filter: drop-shadow(-3px 0 0 #ff3da6) drop-shadow(3px 0 0 #35c8f0); }
+  47%, 69.9% { opacity: 1; clip-path: none; transform: none; filter: contrast(1.06) saturate(1.06); }
+  70% { opacity: .92; clip-path: inset(15% 0 60% 0); transform: translateX(-3px); filter: brightness(1.25); }
+  70.8%, 90.9% { opacity: 1; clip-path: none; transform: none; filter: contrast(1.06) saturate(1.06); }
+  91% { opacity: 1; clip-path: inset(18% 0 38% 0); transform: translateX(7px); filter: hue-rotate(-70deg) brightness(1.5); }
+  92% { opacity: .45; clip-path: inset(44% 0 10% 0); transform: translateX(-7px) skewX(6deg); filter: drop-shadow(-4px 0 0 #35c8f0) drop-shadow(4px 0 0 #ff3da6); }
+  93.5% { opacity: .8; clip-path: inset(60% 0 5% 0); transform: translateX(5px); filter: brightness(1.6); }
+  95%, 100% { opacity: 0; clip-path: none; transform: none; }
 }
 @keyframes screen-static {
-  0%, 33.9% { opacity: 0; transform: translateY(0); }
-  34%, 37%, 40% { opacity: .85; transform: translateY(-10px); }
-  35.5%, 39%, 41.5% { opacity: .65; transform: translateY(12px); }
-  42.5%, 63.9% { opacity: 0; }
-  64% { opacity: .35; transform: translateY(6px); }
-  65%, 84.9% { opacity: 0; }
-  85%, 88.5%, 91.5% { opacity: .85; transform: translateY(-8px); }
-  87%, 90% { opacity: .7; transform: translateY(14px); }
-  93%, 100% { opacity: 0; transform: translateY(0); }
+  0%, 41.9% { opacity: 0; transform: translateY(0); }
+  42%, 44%, 46% { opacity: .85; transform: translateY(-10px); }
+  43%, 45%, 46.6% { opacity: .65; transform: translateY(12px); }
+  47%, 69.9% { opacity: 0; }
+  70% { opacity: .35; transform: translateY(6px); }
+  70.8%, 90.9% { opacity: 0; }
+  91%, 93%, 95% { opacity: .85; transform: translateY(-8px); }
+  92%, 94% { opacity: .7; transform: translateY(14px); }
+  96.5%, 100% { opacity: 0; transform: translateY(0); }
 }
 .pc:hover .pc-ava img { animation-duration: .3s; }
-.pc:hover .pc-ava.is-screen .pc-icon { animation-duration: .3s, 7s; }
-.pc:hover .pc-ava.is-screen .pc-photo { animation-duration: 7s; }
+.pc:hover .pc-ava.is-screen .pc-icon { animation-duration: .3s, 12s; }
+.pc:hover .pc-ava.is-screen .pc-photo { animation-duration: 12s; }
 .pc-name { margin-top: 11px; font: 700 18px/1.1 var(--head); letter-spacing: .05em; text-transform: uppercase; }
 .pc-role { margin-top: 7px; font: 400 7px/1.5 var(--px); text-transform: uppercase; color: var(--c); }
 /* centre each phone and email row on both desktop and mobile, with the icon

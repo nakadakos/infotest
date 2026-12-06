@@ -56,11 +56,30 @@ let shown = state.score;
 let scoreRaf = 0;
 let coinTotal = 0;
 const BONUS_COINS = 5;
-const BRICK_COINS = 7;
+const BRICK_POINTS = 5000;
 
 const save = () => { store.set('score', state.score); store.set('coins', [...state.coins]); store.set('flags', [...state.flags]); };
 const rank = s => (s >= 9000 ? 'S' : s >= 6000 ? 'A' : s >= 3500 ? 'B' : s >= 1500 ? 'C' : 'D');
 
+function paintUnlock(boxId, lockId, btnId, have, need, promptText) {
+  const box = $(boxId), lockNote = $(lockId), playBtn = $(btnId);
+  if (!box || !lockNote || !playBtn) return;
+  const unlocked = have >= need;
+  box.classList.toggle('is-locked', !unlocked);
+  playBtn.disabled = !unlocked;
+  playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${have}/${need})`;
+  lockNote.innerHTML = unlocked ? 'Unlocked! Ready to play.' : `${icon('lock')}${promptText}`;
+}
+function paintBrickLock() {
+  paintUnlock(
+    '#brick-bonus',
+    '#brick-lock',
+    '#play-brick',
+    state.score,
+    BRICK_POINTS,
+    `Score ${BRICK_POINTS} points across the site to unlock (${state.score}/${BRICK_POINTS}).`
+  );
+}
 function paintScore() {
   const txt = pad(Math.round(shown), 6);
   $('#score').textContent = txt;
@@ -101,10 +120,15 @@ function toast(html) {
 
 /** Add points. `at` = {x, y} in viewport px for the floating "+100". */
 function award(points, at, text) {
+  const prev = state.score;
   state.score += points;
   save();
   runScore();
   bump($('.hud-score'));
+  paintBrickLock();
+  if (prev < BRICK_POINTS && state.score >= BRICK_POINTS) {
+    setTimeout(() => toast('Brick Blast <b>unlocked!</b>'), 650);
+  }
   if (at) pop(at.x, at.y, text ?? `+${points}`);
 }
 /** Award only the first time `key` happens. */
@@ -709,7 +733,7 @@ function initTeam() {
     const sprite = `<img class="pc-icon" src="${avatarURL(m.name + '|' + m.role + '|' + i, c)}" alt="" width="88" height="88">`;
     const hasPhoto = SITE.showCrewPhotos && m.photo;
     const face = hasPhoto
-      ? `${sprite}<img class="photo pc-photo" src="${esc(m.photo)}" alt="${esc(m.name)}" width="500" height="772" loading="lazy">`
+      ? `${sprite}<img class="photo pc-photo" src="${esc(m.photo)}" alt="${esc(m.name)}" decoding="async">`
       : sprite;
     return `<article class="pc" data-rv style="--c:${c};--rv-i:${i % 4};--d:${-((i * 137) % 900)}ms">
       <div class="pc-top"><span>${slot}</span><span>${level}</span></div>
@@ -894,8 +918,8 @@ function initFaq() {
   });
 
   $('#play-brick').addEventListener('click', async () => {
-    if (state.coins.size < BRICK_COINS) {
-      toast(`Collect ${BRICK_COINS} coins to unlock (${state.coins.size}/${BRICK_COINS})`);
+    if (state.score < BRICK_POINTS) {
+      toast(`Score ${BRICK_POINTS} points to unlock (${state.score}/${BRICK_POINTS})`);
       return;
     }
     const { openBrickBlast } = await import('./brickblast.js');
@@ -970,19 +994,14 @@ function paintCoins() {
   $('#coin-n').textContent = got;
   $('#coin-max').textContent = coinTotal;
   $('#final-coins').textContent = `${got}/${coinTotal}`;
-  const paintBonus = (boxId, lockId, btnId, need) => {
-    const box = $(boxId), lockNote = $(lockId), playBtn = $(btnId);
-    if (!box || !lockNote || !playBtn) return;
-    const unlocked = got >= need;
-    box.classList.toggle('is-locked', !unlocked);
-    playBtn.disabled = !unlocked;
-    playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${got}/${need})`;
-    lockNote.innerHTML = unlocked
-      ? 'Unlocked! Ready to play.'
-      : `${icon('lock')}Collect ${need} coins across the site to unlock (${got}/${need} collected).`;
-  };
-  paintBonus('#bonus', '#bonus-lock', '#play-bonus', BONUS_COINS);
-  paintBonus('#brick-bonus', '#brick-lock', '#play-brick', BRICK_COINS);
+  paintUnlock(
+    '#bonus',
+    '#bonus-lock',
+    '#play-bonus',
+    got,
+    BONUS_COINS,
+    `Collect ${BONUS_COINS} coins across the site to unlock (${got}/${BONUS_COINS} collected).`
+  );
 }
 function initCoins() {
   const coins = $$('.coin');
@@ -1002,7 +1021,6 @@ function initCoins() {
       bump($('.hud-coins'));
       paintCoins();
       if (state.coins.size === BONUS_COINS) setTimeout(() => toast('Bug Smash <b>unlocked!</b>'), 450);
-      if (state.coins.size === BRICK_COINS) setTimeout(() => toast('Brick Blast <b>unlocked!</b>'), 450);
       if (state.coins.size === coinTotal) setTimeout(() => { toast('All coins! <b>Star power</b>'); award(1000, { x: innerWidth / 2, y: innerHeight / 2 }, '+1000 PERFECT'); starPower(); }, 500);
     });
   });
@@ -1183,4 +1201,5 @@ initCoins();
 initStages();
 initJuice();
 paintScore();
+paintBrickLock();
 boot();

@@ -801,13 +801,13 @@ export const SITE = {
   /* ------------------------------------------------------------------ */
   team: {
     faculty: [
-      { name: 'Sarvesh Velip', role: 'Faculty Coordinator', email: 'sarvesh@unigoa.ac.in', phone: '+91 82756 83023' },
-      { name: 'Sanket Mhamal', role: 'Faculty Co-coordinator', email: 'sanket.mhamal@unigoa.ac.in', phone: '+91 98233 80438' },
-      { name: 'Jarret Fernandes', role: 'Faculty Co-coordinator', email: 'jarret@unigoa.ac.in', phone: '+91 86696 09322' },
+      { name: 'Sarvesh Velip', role: 'Faculty Coordinator', email: 'sarvesh@unigoa.ac.in', phone: '+91 82756 83023', photo: 'assets/img/sarvesh.webp' },
+      { name: 'Sanket Mhamal', role: 'Faculty Co-coordinator', email: 'sanket.mhamal@unigoa.ac.in', phone: '+91 98233 80438', photo: 'assets/img/sanket.webp' },
+      { name: 'Jarret Fernandes', role: 'Faculty Co-coordinator', email: 'jarret@unigoa.ac.in', phone: '+91 86696 09322', photo: 'assets/img/jarret.webp' },
     ],
     students: [
-      { name: 'Anosh Chodankar', role: 'Student Coordinator', email: 'mca2025.2510.anosh@unigoa.ac.in', phone: '+91 87675 46905' },
-      { name: 'Masoom Shaikh', role: 'Student Coordinator', email: 'mscids2024.masoom@unigoa.ac.in', phone: '+91 87672 91710' },
+      { name: 'Anosh Chodankar', role: 'Student Coordinator', email: 'mca2025.2510.anosh@unigoa.ac.in', phone: '+91 87675 46905', photo: 'assets/img/anosh.webp' },
+      { name: 'Masoom Shaikh', role: 'Student Coordinator', email: 'mscids2024.masoom@unigoa.ac.in', phone: '+91 87672 91710', photo: 'assets/img/masoom.webp' },
       { name: 'Chandrakant Tamoskar', role: 'Student Coordinator', email: 'mca2025.2515.chandrakant@unigoa.ac.in', phone: '+91 89999 89824', photo: 'assets/img/chandrakant.webp' },
     ],
     /* The core committee, straight off the team's own poster. Names only,
@@ -867,22 +867,22 @@ export const SITE = {
             blurb: 'Hon\'ble Chief Minister, Govt. of Goa · Dept. of Information & Publicity',
           },
           {
-            name: 'Shri Atanasio Monserrate',
+            name: 'Shri. Atanasio Monserrate',
             tier: 'Well Wisher',
             image: 'assets/img/ww-atanasio-monserrate.webp',
             blurb: 'Minister for Labour, Revenue & Waste Management, Govt. of Goa · MLA - Panaji Constituency',
-          },
-          {
-            name: 'Shri Kedar Naik',
-            tier: 'Well Wisher',
-            image: 'assets/img/ww-kedar-naik.webp',
-            blurb: 'Hon\'ble MLA Saligao Constituency · Chairman - Goa Tourism Development Corporation',
           },
           {
             name: 'Dr. Chandrakant P. Shetye',
             tier: 'Well Wisher',
             image: 'assets/img/ww-chandrakant-shetye.webp',
             blurb: 'Hon\'ble MLA Bicholim Constituency · Chairman - Goa Infotech Corporation Ltd.',
+          },
+          {
+            name: 'Shri. Kedar Naik',
+            tier: 'Well Wisher',
+            image: 'assets/img/ww-kedar-naik.webp',
+            blurb: 'Hon\'ble MLA Saligao Constituency · Chairman - Goa Tourism Development Corporation',
           },
         ],
       },
