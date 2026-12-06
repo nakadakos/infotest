@@ -761,7 +761,8 @@ export const SITE = {
       columns: [
         { label: 'Auditorium' },
         { label: 'FF8' },
-        { label: 'CS9', span: 2 },
+        { label: 'CS9' },
+        { label: 'CF9' },
         { label: 'CF1' },
         { label: 'FF3' },
         { label: 'CG10' },
