@@ -1481,7 +1481,7 @@ export const SITE = {
         members: [
           "Samaan Sayed",
           "Abrar Shaikh (Frontend)",
-          "Aditya Kamat (Backend)",
+          "Aditya Kamat (Junior developer)",
         ],
       },
     ],
