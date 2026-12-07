@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crew HQ · InfoFest 2026</title>
+  <meta name="description"
+    content="The crew running InfoFest 2026 at Goa Business School, Goa University: faculty and student coordinators, the core committee and every event coordinator, with photos and contacts.">
+  <meta name="theme-color" content="#170630">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crew HQ · InfoFest 2026">
+  <meta property="og:description" content="Meet the people running InfoFest 2026, 11 and 12 December at Goa University.">
+  <meta property="og:image" content="https://infofest.in/assets/img/og.jpg">
+  <meta property="og:url" content="https://infofest.in/crew">
+  <link rel="canonical" href="https://infofest.in/crew">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>document.documentElement.classList.add('js', 'is-live');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+
+<body data-page="crew">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="sky" aria-hidden="true"><i></i></div>
+
+  <!-- ============================ HUD ============================ -->
+  <header class="hud" id="hud">
+    <a class="hud-brand" href="./" aria-label="InfoFest 2026, home">
+      <img src="assets/img/logo-if-160.webp" width="128" height="160" alt="">
+      <span>INFOFEST<b>'26</b></span>
+    </a>
+
+    <nav class="hud-nav" aria-label="Primary">
+      <a href="./#about">How to play</a>
+      <a href="./#events">Events</a>
+      <a href="./#schedule">Schedule</a>
+      <a href="./#venue">Venue</a>
+      <a href="./#faq">FAQ</a>
+      <a class="hud-page on" href="crew" aria-current="page">Crew</a>
+      <a class="hud-page" href="gallery" data-if="gallery">Gallery</a>
+    </nav>
+
+    <div class="hud-stats">
+      <div class="hud-score" title="Explore the site to score">
+        <span>1UP</span><b id="score">000000</b>
+      </div>
+      <a class="hud-coins" href="./#arcade" title="Coins: open the bonus games">
+        <i class="coin-ico" aria-hidden="true"></i><b><span id="coin-n">0</span>/<span id="coin-max">10</span></b>
+      </a>
+      <button class="hud-btn" id="sfx" type="button" aria-pressed="true" aria-label="Sound effects">
+        <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11" />
+        </svg>
+        <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9h4l5-4v14l-5-4H4z M17 9.5l5 5 M22 9.5l-5 5" />
+        </svg>
+      </button>
+      <a class="btn btn-sm hud-cta" href="./#register"><span class="btn-arrow" aria-hidden="true"></span>Register</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================ TITLE ============================ -->
+    <section class="page-hero" id="top" data-stage="00" data-name="Crew HQ">
+      <div class="wrap">
+        <p class="crumbs"><a href="./">Home</a><span aria-hidden="true">›</span><span>Crew HQ</span></p>
+        <p class="stage-tag">Player select</p>
+        <h1 class="px-title"><span data-text="Crew HQ">Crew HQ</span></h1>
+        <p class="stage-sub">The people running InfoFest 2026. Stuck on the day? Any coordinator here is your first call.</p>
+        <ul class="page-stats" id="crew-stats"></ul>
+
+        <div class="finder" role="search">
+          <label class="finder-box">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.5 15.5 21 21" />
+            </svg>
+            <input id="crew-q" type="search" placeholder="Find a player or an event" autocomplete="off"
+              spellcheck="false" aria-label="Search the crew by name, role or event" aria-controls="crew-results">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <p class="finder-count" id="crew-count" aria-live="polite"></p>
+        </div>
+        <nav class="jump" aria-label="Jump to">
+          <a href="#masters">Game masters</a>
+          <a href="#players">Player select</a>
+          <a href="#party">Party members</a>
+          <a href="#coop">Co-op mode</a>
+        </nav>
+      </div>
+    </section>
+
+    <div id="crew-results">
+      <!-- ============================ FACULTY ============================ -->
+      <section class="stage crew-stage" id="masters" data-stage="01" data-name="Game masters">
+        <div class="wrap">
+          <h2 class="crew-title" data-rv>Game masters <small>Faculty coordinators</small></h2>
+          <div class="crew-grid gm" id="crew-gm"></div>
+        </div>
+      </section>
+
+      <!-- ============================ STUDENTS ============================ -->
+      <section class="stage crew-stage" id="players" data-stage="02" data-name="Player select">
+        <div class="wrap">
+          <h2 class="crew-title" data-rv>Player select <small>Student coordinators</small></h2>
+          <div class="crew-grid sc" id="crew-sc"></div>
+        </div>
+      </section>
+
+      <!-- ============================ COMMITTEE ============================ -->
+      <section class="stage crew-stage" id="party" data-stage="03" data-name="Party members">
+        <button class="coin" type="button" data-coin="team" style="--cx:92%;--cy:30px" aria-label="Collect coin"></button>
+        <div class="wrap">
+          <h2 class="crew-title" data-rv>Party members <small>Core committee</small></h2>
+          <div class="parties" id="crew-party"></div>
+        </div>
+      </section>
+
+      <!-- ============================ EVENT COORDINATORS ============================ -->
+      <section class="stage crew-stage" id="coop" data-stage="04" data-name="Co-op mode">
+        <div class="wrap">
+          <h2 class="crew-title" data-rv>Co-op mode <small>Event coordinators</small></h2>
+          <div class="coops" id="crew-coop"></div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="none frame" id="crew-none" hidden>
+          <p class="none-kicker">Player not found</p>
+          <p class="none-copy">Nobody by that name. Try a first name, a team like <b>Tech</b>, or an event like <b>Valorant</b>.</p>
+          <button class="btn btn-sm btn-ghost" type="button" id="crew-clear">Show everyone</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="over" id="over">
+    <div class="wrap">
+      <p class="over-title" aria-hidden="true"><span data-text="Game over?">Game over?</span></p>
+      <p class="over-continue">Continue? <b id="continue-n">9</b></p>
+      <div class="over-cta">
+        <a class="btn btn-start" href="./#register"><span class="btn-arrow" aria-hidden="true"></span>Yes; register</a>
+        <a class="btn btn-ghost" href="./">Back to the arcade</a>
+      </div>
+
+      <div class="over-score">
+        <div><span>Your score</span><b id="final-score">000000</b></div>
+        <div><span>Rank</span><b id="final-rank">;</b></div>
+        <div><span>Coins</span><b id="final-coins">0/10</b></div>
+      </div>
+
+      <nav class="over-links" aria-label="More pages">
+        <a href="./">Home</a>
+        <a href="crew" aria-current="page">Crew HQ</a>
+        <a href="gallery" data-if="gallery">Hall of Fame</a>
+        <a href="./#arcade">Bonus games</a>
+      </nav>
+
+      <div class="over-foot">
+        <img src="assets/img/logo-if-160.webp" width="128" height="160" alt="" loading="lazy">
+        <div>
+          <p class="over-name">InfoFest 2026</p>
+          <p>Goa Business School · Goa University<br>Taleigao Plateau, Goa</p>
+        </div>
+        <ul class="social" id="social"></ul>
+      </div>
+      <p class="over-legal">
+        <span>© 2026 InfoFest · Built by the web crew</span>
+        <span id="preview-note" hidden>Preview build ; registration links not live yet</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================ MOBILE CONTROL DECK ============================ -->
+  <nav class="deck" id="deck" aria-label="Quick navigation">
+    <a class="deck-btn" href="./" style="--c:#35c8f0">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11.5 12 4l9 7.5 M5.5 9.5V20h13V9.5 M10 20v-5h4v5" />
+          </svg></span></span>
+      <em>Home</em>
+    </a>
+    <a class="deck-btn" href="./#events" style="--c:#ff3da6">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z M7 10v3 M5.5 11.5h3 M16 10.5h.01 M18 12.5h.01" />
+          </svg></span></span>
+      <em>Events</em>
+    </a>
+    <a class="deck-start" href="./#register"><span>Start</span></a>
+    <a class="deck-btn on" href="crew" aria-current="page" style="--c:#F5A80C">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20c0-3.3 3-6 7-6s7 2.7 7 6 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.5c2.4.8 4 2.9 4 5.5" />
+          </svg></span></span>
+      <em>Crew</em>
+    </a>
+    <a class="deck-btn" href="gallery" data-if="gallery" style="--c:#F5E611">
+      <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5h.01" />
+          </svg></span></span>
+      <em>Photos</em>
+    </a>
+  </nav>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="pops" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <noscript>
+    <p
+      style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#F5E611;color:#170630;font:600 14px system-ui;text-align:center;z-index:999">
+      This site is an arcade ; please enable JavaScript to play.
+    </p>
+  </noscript>
+
+  <script type="module" src="assets/js/crew.js"></script>
+</body>
+
+</html>

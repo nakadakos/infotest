@@ -1,163 +1,24 @@
-/* INFOFEST 2026 — front-end logic.
-   Content comes from data.js; this file only brings the arcade to life. */
+/* INFOFEST 2026 -- the home page.
+   Content comes from data.js. The arcade runtime every page shares (score,
+   coins, sound, reveals, the footer, the all-coins victory) lives in core.js;
+   this file builds the home page's sections, the warp zone to the Crew and
+   Hall of Fame pages, and the bonus round, where coins power the cabinets. */
 
-import { SITE } from './data.js';
-import { sfx, buzz } from './sfx.js';
-import { spriteURL, sheetURL, avatarURL, starTile, icon, seededLevel } from './sprites.js';
+import {
+  SITE, sfx, buzz, icon, root, $, $$, esc, pad, clamp, sleep, reduced, finePointer, centerOf,
+  store, fx, COINS, GAMES, state, award, once, setFlag, watch, toast, initStages, initCore,
+  onStarPower, photoOf, galleryYears, slug,
+} from './core.js';
+import { avatarURL } from './sprites.js';
 import { HeroScene } from './hero.js';
-import { Fx } from './fx.js';
+import { attract } from './attract.js';
+import { initThemeCast } from './theme-cast.js';
 
-const root = document.documentElement;
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pad = (n, len = 2) => String(n).padStart(len, '0');
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const eventById = Object.fromEntries(SITE.events.map(e => [e.id, e]));
-
-/* session-scoped save file: score, coins and one-time bonuses */
-const store = {
-  get(k, fallback) { try { const v = sessionStorage.getItem('if26.' + k); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
-  set(k, v) { try { sessionStorage.setItem('if26.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
-};
-
-const fx = new Fx($('#fx'));
 let scene = null;
 
 /* ==========================================================================
-   SPRITES -> CSS
-   ========================================================================== */
-function initSprites() {
-  const url = (k, v) => root.style.setProperty(k, `url("${v}")`);
-  url('--coin-sheet', sheetURL(['coin0', 'coin1', 'coin2', 'coin3'], 4));
-  url('--stars', starTile());
-  url('--spr-term', spriteURL('term', 4));
-  url('--spr-star', spriteURL('star', 4));
-  url('--spr-heart', spriteURL('heart', 4));
-  if (finePointer) {
-    root.style.setProperty('--cur', `url("${spriteURL('cursor', 2)}") 0 0, auto`);
-    root.style.setProperty('--cur-hot', `url("${spriteURL('cursorHot', 2)}") 0 0, pointer`);
-  }
-  $$('[data-sprite]').forEach(el => { el.style.backgroundImage = `url("${spriteURL(el.dataset.sprite, 6)}")`; });
-}
-
-/* ==========================================================================
-   SCORE / HUD
-   ========================================================================== */
-const state = {
-  score: store.get('score', 0),
-  coins: new Set(store.get('coins', [])),
-  flags: new Set(store.get('flags', [])),
-};
-let shown = state.score;
-let scoreRaf = 0;
-let coinTotal = 0;
-const BONUS_COINS = 5;
-const BRICK_POINTS = 5000;
-
-const save = () => { store.set('score', state.score); store.set('coins', [...state.coins]); store.set('flags', [...state.flags]); };
-const rank = s => (s >= 9000 ? 'S' : s >= 6000 ? 'A' : s >= 3500 ? 'B' : s >= 1500 ? 'C' : 'D');
-
-function paintUnlock(boxId, lockId, btnId, have, need, promptText) {
-  const box = $(boxId), lockNote = $(lockId), playBtn = $(btnId);
-  if (!box || !lockNote || !playBtn) return;
-  const unlocked = have >= need;
-  box.classList.toggle('is-locked', !unlocked);
-  playBtn.disabled = !unlocked;
-  playBtn.innerHTML = unlocked ? 'Play' : `${icon('lock')}Locked (${have}/${need})`;
-  lockNote.innerHTML = unlocked ? 'Unlocked! Ready to play.' : `${icon('lock')}${promptText}`;
-}
-function paintBrickLock() {
-  paintUnlock(
-    '#brick-bonus',
-    '#brick-lock',
-    '#play-brick',
-    state.score,
-    BRICK_POINTS,
-    `Score ${BRICK_POINTS} points across the site to unlock (${state.score}/${BRICK_POINTS}).`
-  );
-}
-function paintScore() {
-  const txt = pad(Math.round(shown), 6);
-  $('#score').textContent = txt;
-  $('#final-score').textContent = txt;
-  $('#final-rank').textContent = state.score ? rank(state.score) : '\u2014';
-}
-function runScore() {
-  if (scoreRaf) return;
-  const step = () => {
-    const diff = state.score - shown;
-    if (Math.abs(diff) < 1 || reduced) { shown = state.score; paintScore(); scoreRaf = 0; return; }
-    shown += Math.sign(diff) * Math.max(1, Math.abs(diff) * 0.16);
-    paintScore();
-    scoreRaf = requestAnimationFrame(step);
-  };
-  scoreRaf = requestAnimationFrame(step);
-}
-function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-
-function pop(x, y, text, color) {
-  const el = document.createElement('p');
-  el.className = 'pop';
-  el.textContent = text;
-  el.style.left = clamp(x, 60, innerWidth - 60) + 'px';
-  el.style.top = Math.max(y, 80) + 'px';
-  if (color) el.style.color = color;
-  $('#pops').append(el);
-  setTimeout(() => el.remove(), 1100);
-}
-function toast(html) {
-  $$('.toast').forEach(t => t.remove());
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.innerHTML = html;
-  document.body.append(el);
-  setTimeout(() => el.remove(), 2400);
-}
-
-/** Add points. `at` = {x, y} in viewport px for the floating "+100". */
-function award(points, at, text) {
-  const prev = state.score;
-  state.score += points;
-  save();
-  runScore();
-  bump($('.hud-score'));
-  paintBrickLock();
-  if (prev < BRICK_POINTS && state.score >= BRICK_POINTS) {
-    setTimeout(() => toast('Brick Blast <b>unlocked!</b>'), 650);
-  }
-  if (at) pop(at.x, at.y, text ?? `+${points}`);
-}
-/** Award only the first time `key` happens. */
-function once(key, points, at, text) {
-  if (state.flags.has(key)) return false;
-  state.flags.add(key);
-  award(points, at, text);
-  return true;
-}
-const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-
-function initSound() {
-  const btn = $('#sfx');
-  const sync = () => btn.setAttribute('aria-pressed', String(sfx.on));
-  sync();
-  btn.addEventListener('click', () => {
-    sfx.set(!sfx.on);
-    sync();
-    toast(sfx.on ? 'Sound <b>on</b>' : 'Sound <b>off</b>');
-  });
-  // a soft blip on ordinary buttons and links; special controls play their own sound
-  document.addEventListener('click', e => {
-    const t = e.target.closest('a, button, summary, .chip');
-    if (t && !t.closest('.coin, .tile, #sfx, #pac, .arcade')) sfx.blip();
-  }, true);
-}
-
-/* ==========================================================================
-   BOOT SEQUENCE
+   BOOT SEQUENCE (once per visit, and only when landing on the title screen)
    ========================================================================== */
 async function boot() {
   const handOver = () => {
@@ -165,7 +26,8 @@ async function boot() {
     root.classList.remove('is-booting');
     root.classList.add('is-live');
   };
-  if (reduced || store.get('booted', false)) { handOver(); return; }
+  // someone following a link to a spot on the page came for that spot, not a show
+  if (reduced || store.get('booted', false) || location.hash) { store.set('booted', true); handOver(); return; }
   store.set('booted', true);
 
   const el = document.createElement('div');
@@ -221,6 +83,7 @@ function initHero() {
   const hero = $('.hero'), inner = $('.hero-inner');
   $('#hero-host').textContent = `${SITE.host} · ${SITE.university}`;
   scene = new HeroScene($('.hero-canvas'), { reduced });
+  onStarPower(on => { scene.power = on; });
 
   // Sit the horizon in the gap between the tagline block and the buttons, so
   // the logo floats in the sky and the calls to action stand on the grid.
@@ -280,6 +143,15 @@ function initHero() {
   });
 }
 
+/** The title screen drifts up and fades as you scroll away from it. */
+function heroParallax(y, vh) {
+  if (y >= vh * 1.2) return;
+  const inner = $('.hero-inner');
+  inner.style.translate = `0 ${(y * 0.22).toFixed(1)}px`;
+  inner.style.opacity = clamp(1 - y / (vh * 0.85), 0, 1).toFixed(3);
+  if (scene) scene.scroll = clamp(y / vh, 0, 1);
+}
+
 function initCountdown() {
   const target = new Date(SITE.start).getTime();
   const els = Object.fromEntries($$('[data-cd]').map(el => [el.dataset.cd, el]));
@@ -317,11 +189,11 @@ function initTickers() {
   fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Register now']);
   fill($('#ticker2'), ['Insert coin', 'Player 1 ready?', ...SITE.events.map(e => e.name), 'High score awaits', SITE.dateLabel]);
   const schedTicker = $('#sched-ticker');
-  if (schedTicker) fill(schedTicker, Array(4).fill('Schedule is live \u00b7 View stage map'));
+  if (schedTicker) fill(schedTicker, Array(4).fill('Schedule is live · View stage map'));
 }
 
 /* ==========================================================================
-   STAGE 01 — ABOUT
+   STAGE 01: ABOUT
    ========================================================================== */
 function initAbout() {
   /* [number the reel lands on, label, optional text to show instead] */
@@ -366,23 +238,13 @@ function initAbout() {
     art.addEventListener('pointerleave', () => { sticker.style.transform = ''; });
   }
 
+  // "Theme: Arcadeverse": every tap sends out a different cameo (theme-cast.js)
   const themeBtn = $('#theme-btn');
-  if (themeBtn) {
-    const mario = $('.theme-mario', themeBtn);
-    themeBtn.addEventListener('click', () => {
-      const at = centerOf(themeBtn);
-      if (!reduced) {
-        if (mario) { mario.classList.remove('jump'); void mario.offsetWidth; mario.classList.add('jump'); }
-        fx.burst(at.x, at.y, { n: 16, colors: ['#F5E611', '#ff3da6', '#35c8f0', '#b78bff'] });
-      }
-      sfx.coin(); buzz(12);
-      once('theme', 250, at, '+250 ARCADEVERSE!');
-    });
-  }
+  if (themeBtn) initThemeCast(themeBtn);
 }
 
 /* ==========================================================================
-   STAGE 01b — POINTS LADDER (lives inside the About stage)
+   STAGE 01b: POINTS LADDER (lives inside the About stage)
    ========================================================================== */
 function initPoints() {
   const P = SITE.points;
@@ -402,13 +264,13 @@ function initPoints() {
             <div><dt>2nd place</dt><dd>${t.second}</dd></div>
             <div><dt>Taking part</dt><dd>${t.part}</dd></div>
           </dl>
-          <ul class="pts-evs">${byTier(t.id).map(e => `<li>${esc(e.name)}</li>`).join('') || '<li class="none">\u2014</li>'}</ul>
+          <ul class="pts-evs">${byTier(t.id).map(e => `<li>${esc(e.name)}</li>`).join('') || '<li class="none">—</li>'}</ul>
         </article>`).join('')}
     </div>`;
 }
 
 /* ==========================================================================
-   STAGE 02 — EVENTS (character-select screen)
+   STAGE 02: EVENTS (character-select screen)
    ========================================================================== */
 let openEvent = null;
 function initEvents() {
@@ -546,9 +408,9 @@ function initEvents() {
 
   // "Attract mode": cycle through the games while the tile grid is on screen.
   // It stops for good the moment the visitor touches anything here, hovers the
-  // screen, or scrolls on to read the details — the copy never changes under them.
-  let attract = !reduced, gridSeen = false;
-  const stopAttract = () => { attract = false; };
+  // screen, or scrolls on to read the details, so the copy never changes under them.
+  let attracting = !reduced, gridSeen = false;
+  const stopAttract = () => { attracting = false; };
   ['pointerdown', 'keydown', 'focusin'].forEach(t => section.addEventListener(t, stopAttract, { passive: true }));
   screen.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') stopAttract(); });
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.15 }).observe(section);
@@ -556,7 +418,7 @@ function initEvents() {
     if (e.isIntersecting) gridSeen = true;
     else if (gridSeen) stopAttract();
   }, { threshold: 0.2 }).observe(grid);
-  setInterval(() => { if (attract && gridSeen && inView && !document.hidden) select(cur + 1, false); }, 3200);
+  setInterval(() => { if (attracting && gridSeen && inView && !document.hidden) select(cur + 1, false); }, 3200);
 
   openEvent = id => {
     const idx = SITE.events.findIndex(e => e.id === id);
@@ -570,10 +432,21 @@ function initEvents() {
     }
     screen.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
   };
+
+  // A link straight to one game, like infofest.in/#event-quizcade. The Crew
+  // page uses these to send people from a coordinator to their event.
+  const deep = () => {
+    // an old #team link typed onto an open page: the crew has its own page now
+    if (location.hash === '#team' || location.hash === '#crew') return location.replace('crew');
+    const m = /^#event-(.+)$/.exec(location.hash);
+    if (m && eventById[m[1]]) openEvent(m[1]);
+  };
+  addEventListener('hashchange', deep);
+  if (location.hash.startsWith('#event-')) requestAnimationFrame(deep);
 }
 
 /* ==========================================================================
-   STAGE 03 — SCHEDULE
+   STAGE 03: SCHEDULE
    ========================================================================== */
 function initSchedule() {
   const ready = Boolean(SITE.showSchedule && SITE.schedule.length);
@@ -711,78 +584,60 @@ function initSchedule() {
 }
 
 /* ==========================================================================
-   STAGE 04 — CREW
+   STAGE 04: WARP ZONE
+   --------------------------------------------------------------------------
+   Two doors off the home page: Crew HQ (everyone running the fest, with
+   their photos) and the Hall of Fame (photos from past fests). Both used to
+   be, or would have been, long sections here; on their own pages they can
+   show everyone without making the home page a marathon to scroll.
    ========================================================================== */
-function initTeam() {
-  const tints = ['#ff3da6', '#35c8f0', '#F5E611', '#5ee6a8', '#F5A80C', '#b78bff', '#ff6b5e', '#5aa9ff'];
-  const tel = p => p.replace(/[^\d+]/g, '');
-  /* let a long address wrap after the @ and the dots, never mid-word
-     and never right before the .in, which would strand it on a line */
-  const wrappable = e => {
-    const cut = e.lastIndexOf('.');
-    const head = cut < 0 ? e : e.slice(0, cut), tail = cut < 0 ? '' : e.slice(cut);
-    return esc(head).replace(/[@.]/g, '$&<wbr>') + esc(tail);
-  };
-  const contact = m => `
-    <p class="pc-contact">
-      ${m.phone ? `<a href="tel:${esc(tel(m.phone))}">${icon('phone')}<span>${esc(m.phone)}</span></a>` : ''}
-      ${m.email ? `<a href="mailto:${esc(m.email)}">${icon('email')}<span>${wrappable(m.email)}</span></a>` : ''}
-    </p>`;
-  const card = (m, i, slot, level) => {
-    const c = tints[i % tints.length];
-    const sprite = `<img class="pc-icon" src="${avatarURL(m.name + '|' + m.role + '|' + i, c)}" alt="" width="88" height="88">`;
-    const hasPhoto = SITE.showCrewPhotos && m.photo;
-    const face = hasPhoto
-      ? `${sprite}<img class="photo pc-photo" src="${esc(m.photo)}" alt="${esc(m.name)}" decoding="async">`
-      : sprite;
-    return `<article class="pc" data-rv style="--c:${c};--rv-i:${i % 4};--d:${-((i * 137) % 900)}ms">
-      <div class="pc-top"><span>${slot}</span><span>${level}</span></div>
-      <div class="pc-ava${hasPhoto ? ' is-screen' : ''}">${face}</div>
-      <h4 class="pc-name">${esc(m.name)}</h4>
-      <p class="pc-role">${esc(m.role)}</p>
-      ${contact(m)}
-    </article>`;
-  };
+const TINTS = ['#ff3da6', '#35c8f0', '#F5E611', '#5ee6a8', '#F5A80C', '#b78bff', '#ff6b5e', '#5aa9ff'];
+
+function initWarp() {
+  const host = $('#warp-doors');
+  if (!host) return;
   const { faculty, students, committee = [] } = SITE.team;
+  // committee entries can carry a tag, "Abrar Shaikh (Frontend)": just the name here
+  const team = [...faculty, ...students, ...committee.flatMap(g => g.members.map(raw => ({ name: raw.replace(/\s*\(.*\)\s*$/, '') })))];
+  const everyone = new Set([...team, ...SITE.events.flatMap(e => e.coords)].map(p => slug(p.name)));
 
-  /* the core committee: squads of names, no contact details */
-  const squads = !committee.length ? '' : `
-    <div class="crew-group">
-      <h3 class="crew-title">Party members <small>Core committee</small></h3>
-      <ul class="squads">
-        ${committee.map((g, i) => `
-          <li class="squad" data-rv style="--c:${tints[i % tints.length]};--rv-i:${i % 3}">
-            <h4 class="squad-name">${esc(g.name)}</h4>
-            <ul class="squad-list${g.cols === 2 ? ' cols-2' : ''}"${g.cols === 2 ? ` style="--rows:${Math.ceil(g.members.length / 2)}"` : ''}>${g.members.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
-          </li>`).join('')}
-      </ul>
-    </div>`;
+  // a wall of faces: people with photos first, the rest as their pixel sprites
+  const faces = team.map((p, i) => ({ ...p, pic: photoOf(p.name, p.photo), tint: TINTS[i % TINTS.length] }))
+    .sort((a, b) => Boolean(b.pic) - Boolean(a.pic)).slice(0, 12);
+  const face = (p, i) => `<li style="--c:${p.tint};--i:${i}"><img src="${esc(p.pic?.src || avatarURL(p.name, p.tint))}" alt=""${p.pic ? ` class="is-photo${p.pic.cut ? ' is-cut' : ''}"` : ''} loading="lazy" decoding="async"></li>`;
 
-  $('#crew').innerHTML = `
-    <div class="crew-group">
-      <h3 class="crew-title">Game masters <small>Faculty coordinators</small></h3>
-      <div class="crew-grid gm">${faculty.map((m, i) => card(m, i + 5, 'GM', 'LVL MAX')).join('')}</div>
-    </div>
-    <div class="crew-group">
-      <h3 class="crew-title">Player select <small>Student coordinators</small></h3>
-      <div class="crew-grid sc">${students.map((m, i) => card(m, i, 'P' + (i + 1), 'LVL ' + seededLevel(m.name + m.role))).join('')}</div>
-    </div>
-    ${squads}
-    <div class="crew-group">
-      <h3 class="crew-title">Co-op mode <small>Event coordinators</small></h3>
-      <ul class="hiscore" data-rv>
-        ${SITE.events.flatMap(ev => ev.coords.map(c => `
-          <li>
-            <span class="hs-ev" style="--c:${ev.color}">${esc(ev.name)}<small>${esc(ev.kind)}</small></span>
-            <span class="hs-name">${esc(c.name)}</span>
-            ${c.phone ? `<a class="hs-tel" href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : '<span class="hs-tel none">\u2014</span>'}
-          </li>`)).join('')}
-      </ul>
-    </div>`;
+  const years = SITE.showGallery === false ? [] : galleryYears();
+  const shots = years.reduce((n, y) => n + y.count, 0);
+
+  host.innerHTML = `
+    <a class="door frame" href="crew" style="--c:#35c8f0" data-rv>
+      <span class="door-top"><span>Warp 1</span><span>${everyone.size} players</span></span>
+      <span class="door-screen"><ul class="door-faces" aria-hidden="true">${faces.map(face).join('')}</ul></span>
+      <span class="door-body">
+        <span class="door-kicker">Player select</span>
+        <b class="door-title">Crew HQ</b>
+        <span class="door-copy">Faculty, coordinators and the whole committee, with photos and contacts.</span>
+        <span class="btn btn-sm door-go">Enter<span class="btn-arrow" aria-hidden="true"></span></span>
+      </span>
+    </a>
+    ${years.length ? `
+    <a class="door frame" href="gallery" style="--c:#F5E611" data-rv data-if="gallery">
+      <span class="door-top"><span>Warp 2</span><span>${shots ? `${shots} photos` : `${years.length} fests`}</span></span>
+      <span class="door-screen door-carts" aria-hidden="true">${years.slice(0, 4).map((y, i) => `
+        <span class="cart" style="--c:${y.color};--i:${i}"><span class="cart-label"><b>${esc(y.year)}</b><small>${y.count ? `${y.count} pics` : 'Soon'}</small></span></span>`).join('')}
+      </span>
+      <span class="door-body">
+        <span class="door-kicker">Past fests</span>
+        <b class="door-title">Hall of Fame</b>
+        <span class="door-copy">Photos from InfoFest ${years.map(y => esc(y.year)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span>
+        <span class="btn btn-sm door-go">Enter<span class="btn-arrow" aria-hidden="true"></span></span>
+      </span>
+    </a>` : ''}`;
+  host.classList.toggle('is-single', !years.length);
 }
 
 /* ==========================================================================
-   STAGE 05 — VENUE
+   STAGE 05: VENUE
    ========================================================================== */
 function initVenue() {
   const v = SITE.venue, radar = $('#radar');
@@ -807,7 +662,7 @@ function initVenue() {
 }
 
 /* ==========================================================================
-   FINAL STAGE — REGISTER (two Google Forms + QR codes)
+   FINAL STAGE: REGISTER (the Google Forms + QR codes)
    ========================================================================== */
 function initRegisterHub() {
   const R = SITE.registration;
@@ -873,60 +728,6 @@ function initRegisterHub() {
   });
 }
 
-
-/* ==========================================================================
-   BONUS — FAQ + mini-game
-   ========================================================================== */
-function initFaq() {
-  // each question gets its own little "cheat code" of d-pad arrows (0 = up, 90 = right…)
-  const combos = [[0, 0, 180], [270, 90, 0], [180, 270, 90], [90, 0, 270], [0, 180, 180], [270, 270, 90], [90, 180, 0], [180, 0, 90]];
-  $('#faq-list').innerHTML = SITE.faq.map((item, i) => `
-    <details class="qa" data-rv style="--rv-i:${i % 3}">
-      <summary>
-        <span class="keys" aria-hidden="true">${combos[i % combos.length].map(r => `<i style="--r:${r}deg"></i>`).join('')}</span>
-        <span>${esc(item.q)}</span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <p>${esc(item.a)}</p>
-    </details>`).join('');
-  $('#faq-list').addEventListener('toggle', e => {
-    if (e.target.open) once('faq:' + $$('.qa').indexOf(e.target), 50, centerOf($('summary', e.target)));
-  }, true);
-
-  /* the general rules, straight from the brochure */
-  $('#rulebook').innerHTML = `
-    <h3 class="rb-title" data-rv>General rules</h3>
-    <div class="rb-list">
-      ${SITE.rules.map((group, i) => `
-        <details class="qa rb" data-rv style="--rv-i:${i % 3}">
-          <summary>
-            <span class="rb-n" aria-hidden="true">${pad(i + 1)}</span>
-            <span>${esc(group.title)}</span>
-            <span class="plus" aria-hidden="true"></span>
-          </summary>
-          <ul class="rb-items">${group.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        </details>`).join('')}
-    </div>`;
-
-  $('#play-bonus').addEventListener('click', async () => {
-    if (state.coins.size < BONUS_COINS) {
-      toast(`Collect ${BONUS_COINS} coins to unlock (${state.coins.size}/${BONUS_COINS})`);
-      return;
-    }
-    const { openGame } = await import('./game.js');
-    openGame({ sfx, buzz, onFinish: points => { if (points > 0) award(points, { x: innerWidth / 2, y: innerHeight / 2 }, `+${points} BONUS`); } });
-  });
-
-  $('#play-brick').addEventListener('click', async () => {
-    if (state.score < BRICK_POINTS) {
-      toast(`Score ${BRICK_POINTS} points to unlock (${state.score}/${BRICK_POINTS})`);
-      return;
-    }
-    const { openBrickBlast } = await import('./brickblast.js');
-    openBrickBlast({ sfx, buzz, onFinish: points => { if (points > 0) award(points, { x: innerWidth / 2, y: innerHeight / 2 }, `+${points} BRICK BLAST`); } });
-  });
-}
-
 /* ==========================================================================
    SPONSORS
    ========================================================================== */
@@ -965,66 +766,254 @@ function initSponsors() {
 }
 
 /* ==========================================================================
-   FOOTER
+   BONUS: FAQ + the general rules
    ========================================================================== */
-function initFooter() {
-  const labels = { website: 'Website', instagram: 'Instagram', threads: 'Threads', x: 'X', youtube: 'YouTube', email: 'Email' };
-  const glyph = { website: 'globe' };
-  $('#social').innerHTML = Object.entries(SITE.socials).filter(([, href]) => href)
-    .map(([k, href]) => `<li><a href="${esc(href)}" aria-label="${labels[k] || k}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${icon(glyph[k] || k)}</a></li>`).join('');
-  $('#preview-note').hidden = !SITE.preview;
+function initFaq() {
+  // each question gets its own little "cheat code" of d-pad arrows (0 = up, 90 = right...)
+  const combos = [[0, 0, 180], [270, 90, 0], [180, 270, 90], [90, 0, 270], [0, 180, 180], [270, 270, 90], [90, 180, 0], [180, 0, 90]];
+  $('#faq-list').innerHTML = SITE.faq.map((item, i) => `
+    <details class="qa" data-rv style="--rv-i:${i % 3}">
+      <summary>
+        <span class="keys" aria-hidden="true">${combos[i % combos.length].map(r => `<i style="--r:${r}deg"></i>`).join('')}</span>
+        <span>${esc(item.q)}</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <p>${esc(item.a)}</p>
+    </details>`).join('');
+  $('#faq-list').addEventListener('toggle', e => {
+    if (e.target.open) once('faq:' + $$('.qa').indexOf(e.target), 50, centerOf($('summary', e.target)));
+  }, true);
 
-  // CONTINUE? 9… 8… 7…
-  const num = $('#continue-n');
-  let n = 9, seen = false;
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe($('#over'));
-  setInterval(() => {
-    if (!seen || document.hidden) return;
-    n = n > 0 ? n - 1 : 9;
-    num.textContent = n;
-    if (n <= 3) sfx.tone(n === 0 ? 220 : 440, 0.07, { vol: 0.04 });
-  }, 1000);
+  /* the general rules, straight from the brochure */
+  $('#rulebook').innerHTML = `
+    <h3 class="rb-title" data-rv>General rules</h3>
+    <div class="rb-list">
+      ${SITE.rules.map((group, i) => `
+        <details class="qa rb" data-rv style="--rv-i:${i % 3}">
+          <summary>
+            <span class="rb-n" aria-hidden="true">${pad(i + 1)}</span>
+            <span>${esc(group.title)}</span>
+            <span class="plus" aria-hidden="true"></span>
+          </summary>
+          <ul class="rb-items">${group.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        </details>`).join('')}
+    </div>`;
 }
 
 /* ==========================================================================
-   COINS
+   SECRET STAGE: THE BONUS ROUND
+   --------------------------------------------------------------------------
+   The coin log shows every coin on the site and where it hides. Each arcade
+   cabinet needs a number of coins: once you have them, you feed them into
+   its slot (they fly over from the coin log, one clink at a time), the
+   cabinet powers up, and it stays on for the rest of the visit. Collecting
+   coins never spends them: the count only goes up.
    ========================================================================== */
-function paintCoins() {
-  const got = state.coins.size;
-  $('#coin-n').textContent = got;
-  $('#coin-max').textContent = coinTotal;
-  $('#final-coins').textContent = `${got}/${coinTotal}`;
-  paintUnlock(
-    '#bonus',
-    '#bonus-lock',
-    '#play-bonus',
-    got,
-    BONUS_COINS,
-    `Collect ${BONUS_COINS} coins across the site to unlock (${got}/${BONUS_COINS} collected).`
-  );
-}
-function initCoins() {
-  const coins = $$('.coin');
-  coinTotal = coins.length;
-  coins.forEach(c => {
-    const id = c.dataset.coin;
-    if (state.coins.has(id)) { c.remove(); return; }
-    c.addEventListener('click', () => {
-      if (state.coins.has(id)) return;
-      state.coins.add(id);
-      const at = centerOf(c);
-      c.classList.add('got');
-      setTimeout(() => c.remove(), 520);
-      fx.burst(at.x, at.y, { n: 16, colors: ['#F5E611', '#F5A80C', '#fffbe0'] });
-      sfx.coin(); buzz(14);
-      award(200, at);
-      bump($('.hud-coins'));
-      paintCoins();
-      if (state.coins.size === BONUS_COINS) setTimeout(() => toast('Bug Smash <b>unlocked!</b>'), 450);
-      if (state.coins.size === coinTotal) setTimeout(() => { toast('All coins! <b>Star power</b>'); award(1000, { x: innerWidth / 2, y: innerHeight / 2 }, '+1000 PERFECT'); starPower(); }, 500);
+const ARCADE = {
+  bugsmash: { color: '#ff3da6', load: () => import('./game.js').then(m => m.openGame), blurb: 'Squash the bugs before they reach production. Leave the features alone. 30 seconds.' },
+  brickblast: { color: '#35c8f0', load: () => import('./brickblast.js').then(m => m.openBrickBlast), blurb: 'Smash the pixel wall, three levels of it, and catch the power-ups on the way down.' },
+};
+const bestOf = id => { try { return +localStorage.getItem(`if26.${id}.best`) || 0; } catch { return 0; } };
+
+function initArcade() {
+  const log = $('#coinlog'), cabs = $('#cabinets');
+  if (!log || !cabs) return;
+  const total = COINS.length;
+  const at = need => (need / total * 100).toFixed(2) + '%';
+  log.style.setProperty('--n', total);
+
+  /* ---- the coin log ---- */
+  log.innerHTML = `
+    <div class="cl-head">
+      <h3 class="cl-title">Coin log</h3>
+      <p class="cl-count"><b id="cl-n">0</b>/${total}</p>
+    </div>
+    <div class="cl-track" aria-hidden="true">
+      <i class="cl-fill"></i>
+      ${GAMES.map(g => `<span class="cl-mark" data-need="${g.need}" style="--at:${at(g.need)}"><b>${esc(g.name)}</b><small>${g.need}</small></span>`).join('')}
+      <span class="cl-mark is-end" data-need="${total}" style="--at:100%"><b>Perfect</b><small>${total}</small></span>
+    </div>
+    <ol class="cl-slots">${COINS.map((c, i) => `
+      <li class="cl-slot" data-id="${esc(c.id)}" style="--i:${i}">
+        <a href="${esc(c.href)}"><i class="cl-coin" aria-hidden="true"></i><span class="cl-where">${esc(c.where)}</span><span class="cl-state"></span></a>
+      </li>`).join('')}
+    </ol>
+    <p class="cl-hint" id="cl-hint"></p>`;
+
+  /* ---- the cabinets ---- */
+  cabs.innerHTML = GAMES.map((g, i) => {
+    const a = ARCADE[g.id];
+    return `
+    <article class="cab" data-game="${esc(g.id)}" data-rv style="--c:${a.color};--rv-i:${i}">
+      <header class="cab-marquee"><b>${esc(g.name)}</b></header>
+      <div class="cab-screen">
+        <canvas class="cab-canvas" aria-hidden="true"></canvas>
+        <div class="cab-overlay">
+          <p class="cab-msg"></p>
+          <p class="cab-hi"></p>
+        </div>
+      </div>
+      <div class="cab-deck">
+        <div class="cab-slot" aria-hidden="true">
+          <span class="cab-mouth"><i></i></span>
+          <span class="cab-pips">${Array.from({ length: g.need }, () => '<i></i>').join('')}</span>
+        </div>
+        <p class="cab-need"></p>
+        <button class="btn cab-btn" type="button" data-nosfx></button>
+      </div>
+      <p class="cab-blurb">${esc(a.blurb)}</p>
+    </article>`;
+  }).join('');
+
+  const demos = new Map();
+  for (const cab of $$('.cab', cabs)) {
+    const demo = attract($('.cab-canvas', cab), cab.dataset.game);
+    demos.set(cab, demo);
+    $('.cab-btn', cab).addEventListener('click', () => use(cab));
+  }
+
+  // attract mode only runs while a cabinet is on screen and the tab is visible
+  const seen = new Set();
+  const run = () => demos.forEach((d, cab) => (seen.has(cab) && !document.hidden && !reduced ? d.start() : d.stop()));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    run();
+  }, { rootMargin: '80px 0px' });
+  demos.forEach((d, cab) => { io.observe(cab); d.still(); });
+  document.addEventListener('visibilitychange', run);
+
+  const stateOf = g => (state.flags.has('unlock:' + g.id) ? 'on' : state.coins.size >= g.need ? 'ready' : 'locked');
+
+  function paint() {
+    const got = state.coins.size;
+    $('#cl-n').textContent = got;
+    log.style.setProperty('--p', (got / total).toFixed(3));
+    for (const li of $$('.cl-slot', log)) {
+      const has = state.coins.has(li.dataset.id);
+      li.classList.toggle('is-got', has);
+      $('.cl-state', li).textContent = has ? 'Got it' : 'Missing';
+    }
+    for (const m of $$('.cl-mark', log)) m.classList.toggle('is-hit', got >= +m.dataset.need);
+
+    const next = GAMES.find(g => g.need > got);
+    $('#cl-hint').innerHTML = got >= total
+      ? 'Perfect run. Every coin on the site is yours.'
+      : next
+        ? `<b>${next.need - got}</b> more coin${next.need - got === 1 ? '' : 's'} to power up ${esc(next.name)}. Tap a missing coin to warp near it.`
+        : `<b>${total - got}</b> more for a perfect run, and a little something when you get there.`;
+
+    for (const cab of $$('.cab', cabs)) {
+      if (cab.dataset.busy) continue;
+      const g = GAMES.find(x => x.id === cab.dataset.game);
+      const s = stateOf(g);
+      cab.dataset.state = s;
+      const btn = $('.cab-btn', cab), hi = bestOf(g.id);
+      $$('.cab-pips i', cab).forEach((p, i) => p.classList.toggle('on', s === 'on' || i < Math.min(got, g.need)));
+      $('.cab-hi', cab).textContent = hi ? `Hi ${pad(hi, 6)}` : '';
+      if (s === 'locked') {
+        $('.cab-msg', cab).textContent = 'Insert coin';
+        $('.cab-need', cab).innerHTML = `Needs <b>${g.need}</b> coins · you have <b>${got}</b>`;
+        btn.className = 'btn btn-ghost cab-btn';
+        btn.innerHTML = `${icon('lock')}Locked`;
+        btn.setAttribute('aria-label', `${g.name} is locked. Collect ${g.need - got} more coin${g.need - got === 1 ? '' : 's'} to power it up.`);
+      } else if (s === 'ready') {
+        $('.cab-msg', cab).textContent = 'Insert coin';
+        $('.cab-need', cab).innerHTML = `You have the <b>${g.need}</b> coins it needs`;
+        btn.className = 'btn btn-pink cab-btn is-ready';
+        btn.innerHTML = `<i class="coin-ico" aria-hidden="true"></i>Insert ${g.need} coins`;
+        btn.setAttribute('aria-label', `Insert ${g.need} coins to power up ${g.name}`);
+      } else {
+        $('.cab-msg', cab).textContent = 'Press start';
+        $('.cab-need', cab).innerHTML = 'Powered up';
+        btn.className = 'btn btn-start cab-btn';
+        btn.innerHTML = `<span class="btn-arrow" aria-hidden="true"></span>Play`;
+        btn.setAttribute('aria-label', `Play ${g.name}`);
+      }
+    }
+  }
+  watch(paint);
+  // a best score set in a game shows on its cabinet once you are back
+  addEventListener('arcade:closed', paint);
+
+  function use(cab) {
+    const g = GAMES.find(x => x.id === cab.dataset.game);
+    const s = stateOf(g);
+    if (cab.dataset.busy) return;
+    if (s === 'locked') {
+      const short = g.need - state.coins.size;
+      sfx.error(); buzz([30, 40, 30]);
+      if (!reduced) cab.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 300, easing: 'steps(5)' });
+      toast(`Find <b>${short}</b> more coin${short === 1 ? '' : 's'} first`);
+      log.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    if (s === 'ready') { insert(cab, g); return; }
+    play(cab, g);
+  }
+
+  /* feed the coins in: they fly from the coin log (or the HUD) into the slot */
+  async function insert(cab, g) {
+    cab.dataset.busy = '1';
+    const btn = $('.cab-btn', cab);
+    btn.disabled = true;
+    const slot = $('.cab-mouth', cab), pips = $$('.cab-pips i', cab);
+    pips.forEach(p => p.classList.remove('on'));
+    const gap = reduced ? 0 : 0.17, lead = reduced ? 0 : 0.5;
+    // every sound is put on the audio clock now, inside the tap, so phones play them
+    for (let i = 0; i < g.need; i++) sfx.clink(lead + i * gap, true);
+    sfx.boot(lead + g.need * gap + 0.12, true);
+
+    if (!reduced) {
+      const to = centerOf(slot);
+      const sources = $$('.cl-slot.is-got .cl-coin', log).filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < innerHeight;
+      });
+      const hud = $('.hud-coins .coin-ico');
+      for (let i = 0; i < g.need; i++) {
+        const from = centerOf(sources[i] || hud);
+        const coin = document.createElement('i');
+        coin.className = 'flycoin';
+        coin.style.left = from.x + 'px';
+        coin.style.top = from.y + 'px';
+        document.body.append(coin);
+        const dx = to.x - from.x, dy = to.y - from.y, lift = Math.min(-60, dy * 0.5 - 90);
+        coin.animate([
+          { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
+          { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${lift}px)) scale(1.35)`, offset: 0.45 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, offset: 1 },
+        ], { duration: 560, delay: i * gap * 1000, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'both' }).finished
+          .then(() => {
+            coin.remove();
+            pips[i]?.classList.add('on');
+            slot.classList.remove('gulp'); void slot.offsetWidth; slot.classList.add('gulp');
+            const p = centerOf(slot);
+            fx.burst(p.x, p.y, { n: 6, colors: ['#F5E611', '#fffbe0'], speed: 2.4, size: 4, life: 18 });
+            buzz(8);
+          });
+      }
+      await sleep(lead * 1000 + g.need * gap * 1000 + 160);
+      cab.classList.add('is-booting');
+      await sleep(900);
+      cab.classList.remove('is-booting');
+    }
+    delete cab.dataset.busy;
+    btn.disabled = false;
+    setFlag('unlock:' + g.id);                 // repaints: the cabinet is on
+    toast(`${esc(g.name)} <b>powered up!</b>`);
+    btn.focus({ preventScroll: true });
+  }
+
+  async function play(cab, g) {
+    const btn = $('.cab-btn', cab);
+    sfx.select();
+    const open = await ARCADE[g.id].load();
+    open({
+      sfx, buzz, from: btn,
+      // what a run is worth to the site score: the run's score, up to 3000
+      onFinish: points => { if (points > 0) award(points); },
     });
-  });
-  paintCoins();
+  }
 }
 
 /* ==========================================================================
@@ -1043,22 +1032,16 @@ function numberStages() {
     s.dataset.stage = num;
     const badge = $('.stage-num', s);
     if (badge) badge.textContent = num;
-    // "Final stage" and "Bonus" are deliberate, so only touch "Stage 0X"
+    // "Final stage", "Bonus" and "Secret stage" are deliberate, so only touch "Stage 0X"
     const tag = $('.stage-tag', s);
     if (tag && /^stage\s*\d+$/i.test(tag.textContent.trim())) tag.textContent = `Stage ${num}`;
   }
 }
 
-/* ==========================================================================
-   SCROLL: stage tracking, reveals, parallax
-   ========================================================================== */
-function initStages() {
-  const links = $$('.hud-nav a, .deck a');
-  const mark = id => links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
-
-  /* the Events link in the nav and the deck lands on the game card, not on the
-     tile grid above it: the grid is the menu, the card is what people came for.
-     The href stays #events so the link still highlights with the stage. */
+/* The Events link in the nav and the deck lands on the game card, not on the
+   tile grid above it: the grid is the menu, the card is what people came for.
+   The href stays #events so the link still highlights with the stage. */
+function initNav() {
   for (const a of $$('.hud-nav a[href="#events"], .deck a[href="#events"]')) {
     a.addEventListener('click', e => {
       const card = $('#ev-screen');
@@ -1068,121 +1051,12 @@ function initStages() {
       history.replaceState(null, '', '#events');
     });
   }
-
-  // which stage is under the middle of the screen
-  const spy = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const s = e.target;
-      mark(s.id);
-      if (s.id === 'top' || !root.classList.contains('is-live')) continue;
-      if (once('stage:' + s.id, 500, { x: innerWidth - 70, y: 96 })) {
-        toast(`Stage ${esc(s.dataset.stage)} <b>${esc(s.dataset.name)}</b>`);
-        sfx.stage();
-      }
-    }
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  $$('[data-stage]').forEach(s => spy.observe(s));
-
-  // reveal on scroll + decode the stage titles
-  const scramble = el => {
-    const text = el.textContent, glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#<>/[]{}=+*?';
-    const t0 = performance.now();
-    const step = now => {
-      const p = Math.min(1, (now - t0) / 650), k = Math.floor(p * text.length);
-      let out = text.slice(0, k);
-      for (let i = k; i < text.length; i++) out += text[i] === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0];
-      el.textContent = out; el.dataset.text = out;
-      if (p < 1) requestAnimationFrame(step); else { el.textContent = text; el.dataset.text = text; }
-    };
-    requestAnimationFrame(step);
-  };
-  const rv = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      rv.unobserve(e.target);
-      e.target.classList.add('in');
-      const title = $('.px-title > span', e.target);
-      if (title && !reduced) scramble(title);
-    }
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-  $$('[data-rv]').forEach(el => rv.observe(el));
-
-  // scroll-linked bits, one rAF per frame
-  const hud = $('#hud'), inner = $('.hero-inner'), nums = $$('.stage-num');
-  let queued = false;
-  const frame = () => {
-    queued = false;
-    const y = scrollY, vh = innerHeight;
-    const max = root.scrollHeight - vh;
-    hud.style.setProperty('--xp', max > 0 ? (y / max).toFixed(4) : 0);
-    if (!reduced) {
-      if (y < vh * 1.2) {
-        inner.style.translate = `0 ${(y * 0.22).toFixed(1)}px`;
-        inner.style.opacity = clamp(1 - y / (vh * 0.85), 0, 1).toFixed(3);
-        if (scene) scene.scroll = clamp(y / vh, 0, 1);
-      }
-      for (const el of nums) {
-        const r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) continue;
-        el.style.setProperty('--py', ((r.top - vh * 0.3) * -0.1).toFixed(1) + 'px');
-      }
-    }
-  };
-  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll, { passive: true });
-  frame();
-}
-
-/* ==========================================================================
-   TOUCH / CURSOR JUICE + EASTER EGGS
-   ========================================================================== */
-function starPower() {
-  if (root.classList.contains('star-power')) return;
-  root.classList.add('star-power');
-  if (scene) scene.power = true;
-  fx.confetti(140);
-  sfx.power(); buzz([30, 30, 30, 30, 60]);
-  setTimeout(() => { root.classList.remove('star-power'); if (scene) scene.power = false; }, 9000);
-}
-
-function initJuice() {
-  if (reduced) return;
-  // every tap throws a few pixels
-  addEventListener('pointerdown', e => {
-    if (e.target.closest('input, textarea, select, iframe, .arcade, .coin')) return;
-    fx.burst(e.clientX, e.clientY, { n: 6, speed: 2.6, size: 4, life: 20 });
-  }, { passive: true });
-
-  // desktop: a glitter trail behind the cursor
-  if (finePointer) {
-    let last = 0;
-    addEventListener('pointermove', e => {
-      const now = performance.now();
-      if (now - last < 34) return;
-      last = now;
-      fx.trail(e.clientX, e.clientY);
-    }, { passive: true });
-  }
-
-  // ↑ ↑ ↓ ↓ ← → ← → B A
-  const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-  let at = 0;
-  addEventListener('keydown', e => {
-    at = e.key === code[at] ? at + 1 : e.key === code[0] ? 1 : 0;
-    if (at === code.length) { at = 0; toast('Cheat code! <b>Star power</b>'); once('konami', 1000, { x: innerWidth / 2, y: innerHeight / 2 }, '+1000 CHEATER'); starPower(); }
-  });
-
-  const title = document.title;
-  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '▶ CONTINUE? \u2014 InfoFest 2026' : title; });
 }
 
 /* ==========================================================================
    GO
    ========================================================================== */
-initSprites();
-initSound();
+initCore();
 initHero();
 initCountdown();
 initTickers();
@@ -1191,15 +1065,12 @@ initPoints();
 initEvents();
 initSchedule();
 initSponsors();
-numberStages();
-initTeam();
+initWarp();
 initVenue();
 initRegisterHub();
 initFaq();
-initFooter();
-initCoins();
-initStages();
-initJuice();
-paintScore();
-paintBrickLock();
+initArcade();
+numberStages();
+initNav();
+initStages({ onScroll: heroParallax });
 boot();

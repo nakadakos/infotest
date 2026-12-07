@@ -1,6 +1,9 @@
 # the PSD is ~90 MB, too big for git. share it over Drive instead
 *.psd
 
+# original photos: tools/build_photos.py makes the web copies, and those are committed
+/photos/
+
 # cloudflare / node
 .wrangler/
 node_modules/
