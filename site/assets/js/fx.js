@@ -24,7 +24,7 @@ export class Fx {
   }
 
   add(part) {
-    if (this.p.length > 420) this.p.shift();
+    if (this.p.length > 900) this.p.shift();
     this.p.push(part);
     if (!this.raf) this.raf = requestAnimationFrame(this.tick);
   }
@@ -60,11 +60,27 @@ export class Fx {
     }
   }
 
+  /** A pixel firework: a ring of sparks that hangs in the air and drifts down. */
+  firework(x, y, colors = COLORS) {
+    const n = 44;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.12;
+      const v = 3 + Math.random() * 3.4;
+      this.add({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.06, drag: 0.965,
+        s: Math.random() < 0.3 ? 5 : 3, life: 52 + ((Math.random() * 22) | 0), max: 74,
+        c: colors[i % colors.length],
+      });
+    }
+    this.burst(x, y, { n: 8, colors: ['#ffffff'], speed: 1.6, size: 6, gravity: 0.02, life: 16 });
+  }
+
   tick() {
     const { x: ctx, p } = this;
     ctx.clearRect(0, 0, this.w, this.h);
     for (let i = p.length - 1; i >= 0; i--) {
       const q = p[i];
+      if (q.drag) { q.vx *= q.drag; q.vy *= q.drag; }
       q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--;
       if (q.life <= 0 || q.y > this.h + 30) { p.splice(i, 1); continue; }
       ctx.globalAlpha = Math.min(1, (q.life / q.max) * 1.6);

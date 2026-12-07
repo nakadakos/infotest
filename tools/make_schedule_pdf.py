@@ -37,7 +37,8 @@ def load_site_data() -> dict:
         "schedule: SITE.schedule"
         "}));"
     )
-    raw = subprocess.check_output(["node", "--input-type=module", "-e", script], text=True)
+    # node prints UTF-8; without the encoding Windows reads it as cp1252 and the dashes turn into "â€“"
+    raw = subprocess.check_output(["node", "--input-type=module", "-e", script], encoding="utf-8")
     return json.loads(raw)
 
 

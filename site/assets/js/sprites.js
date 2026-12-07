@@ -8,9 +8,12 @@ const PAL = {
   c: '#49c5c9', C: '#2b8c98', b: '#123a6b', B: '#1d5aa0',     // terminal
   g: '#5ee6a8', G: '#2fa675', e: '#e9fff4',                   // gem
   p: '#ff3da6', P: '#a3186b', v: '#b78bff', m: '#F5F2F7',
+  q: '#2b1452', Q: '#40206e', n: '#5b3a8f',                   // an empty coin slot
 };
 
 const mirror = rows => rows.map(r => [...r].reverse().join(''));
+/** The same drawing in different paint: swaps palette letters through `map`. */
+const recolor = (rows, map) => rows.map(r => [...r].map(ch => map[ch] ?? ch).join(''));
 
 const COIN1 = [
   '....oooo....',
@@ -186,6 +189,21 @@ const SPRITES = {
     '....g....',
   ],
 
+  // Bug Smash power-up: rubber duck debugging squashes every bug on screen
+  duck: [
+    '.....ooo....',
+    '....oyyyo...',
+    '....oykyo...',
+    '....oyyyddd.',
+    '.o..oyyyoo..',
+    'oyo.oyyyo...',
+    'oyyoyyyyyo..',
+    'oyyyyyyyyyo.',
+    'oyywwyyyyyo.',
+    '.oyyywwyyo..',
+    '..oooooooo..',
+  ],
+
   cursor: [
     'p...........',
     'pp..........',
@@ -204,8 +222,149 @@ const SPRITES = {
     'pp....pWWp..',
     'p......pp...',
   ],
+
+  /* the cameos on the home page's "Theme: Arcadeverse" (theme-cast.js) */
+  // a chomper, facing right: mouth open, half, shut
+  chompA: [
+    '....ppppp....',
+    '..ppppppppp..',
+    '.ppllpWkppp..',
+    '.plpppkkpp...',
+    'ppppppppp....',
+    'Ppppppp......',
+    'Pppppp.......',
+    'Ppppppp......',
+    'PPppppppp....',
+    '.Ppppppppp...',
+    '.PPpppppppP..',
+    '..PPPpppPPP..',
+    '....PPPPP....',
+  ],
+  chompB: [
+    '....ppppp....',
+    '..ppppppppp..',
+    '.ppllpWkpppp.',
+    '.plpppkkpppp.',
+    'pppppppppppp.',
+    'Ppppppppp....',
+    'Pppppp.......',
+    'Ppppppppp....',
+    'PPpppppppppP.',
+    '.PpppppppppP.',
+    '.PPpppppppPP.',
+    '..PPPpppPPP..',
+    '....PPPPP....',
+  ],
+  chompC: [
+    '....ppppp....',
+    '..ppppppppp..',
+    '.ppllpWkpppp.',
+    '.plpppkkpppp.',
+    'ppppppppppppp',
+    'Ppppppppppppp',
+    'PppppppPPPPPP',
+    'Ppppppppppppp',
+    'PPpppppppppPP',
+    '.PpppppppppP.',
+    '.PPpppppppPP.',
+    '..PPPpppPPP..',
+    '....PPPPP....',
+  ],
+  // a sheet ghost with an "o" mouth; the hem ripples
+  ghostA: [
+    '....nnnnn.....',
+    '..nnvvvvvnn...',
+    '.nvvmmvvvvvn..',
+    '.nvvvvvvvvvvn.',
+    'nvvWWvvvWWvvn.',
+    'nvvWkvvvWkvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvvvvkkvvvvvn',
+    'nvvvvvkkvvvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvnvvvvnvvvvn',
+    'nvn.nvvn.nvvn.',
+    '.n...nn...nn..',
+  ],
+  ghostB: [
+    '....nnnnn.....',
+    '..nnvvvvvnn...',
+    '.nvvmmvvvvvn..',
+    '.nvvvvvvvvvvn.',
+    'nvvWWvvvWWvvn.',
+    'nvvWkvvvWkvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvvvvkkvvvvvn',
+    'nvvvvvkkvvvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvvvvvvvvvvvn',
+    'nvvvvnvvvvnvvn',
+    '.nvvn.nvvn.nvn',
+    '..nn...nn...n.',
+  ],
+  // a one-eyed alien on little legs, looking about
+  alienA: [
+    '..c.......c..',
+    '...c.....c...',
+    '...CcccccC...',
+    '..ccccccccc..',
+    '.cccWWWWWccc.',
+    'CccWWWkkWWccC',
+    'CccWWWkkWWccC',
+    '.cccWWWWWccc.',
+    '..ccccccccc..',
+    '..c.c...c.c..',
+    '.c..c...c..c.',
+  ],
+  alienB: [
+    '..c.......c..',
+    '...c.....c...',
+    '...CcccccC...',
+    '..ccccccccc..',
+    '.cccWWWWWccc.',
+    'CccWWkkWWWccC',
+    'CccWWkkWWWccC',
+    '.cccWWWWWccc.',
+    '..ccccccccc..',
+    '...c.c.c.c...',
+    '..c..c.c..c..',
+  ],
+  // a flying saucer, the one-eyed alien at the wheel under the glass; its
+  // lights chase round the rim (Crew HQ, a tap on Samaan's card)
+  ufoA: [
+    '........CCCCCC........',
+    '......CCeeccccCC......',
+    '.....CeWcggggcccC.....',
+    '.....CecggWkggccC.....',
+    '.....CccggWWggccC.....',
+    '..nvmmmvvvvvvvvvvvvn..',
+    'nvvyvvvpvvyyvvpvvvyvvn',
+    '.nnvvvvvvvvvvvvvvvvnn.',
+    '...nnnnnnnnnnnnnnnn...',
+    '.......QQccccQQ.......',
+    '.........cccc.........',
+  ],
+  ufoB: [
+    '........CCCCCC........',
+    '......CCeeccccCC......',
+    '.....CeWcggggcccC.....',
+    '.....CecggkWggccC.....',
+    '.....CccggWWggccC.....',
+    '..nvmmmvvvvvvvvvvvvn..',
+    'nvvpvvvyvvppvvyvvvpvvn',
+    '.nnvvvvvvvvvvvvvvvvnn.',
+    '...nnnnnnnnnnnnnnnn...',
+    '.......QQccccQQ.......',
+    '.........eeee.........',
+  ],
 };
 SPRITES.cursorHot = SPRITES.cursor.map(r => r.replaceAll('W', 'y'));
+// a golden bug is worth five normal ones in Bug Smash
+SPRITES.goldA = recolor(SPRITES.bugA, { r: 'y', s: 'o', h: 'd', l: 'w' });
+SPRITES.goldB = recolor(SPRITES.bugB, { r: 'y', s: 'o', h: 'd', l: 'w' });
+// a coin still to find: the coin drawn in shadow, for the coin log
+SPRITES.coinGhost = recolor(SPRITES.coin0, { o: 'n', y: 'q', w: 'Q', d: 'Q' });
 
 const cache = new Map();
 
@@ -239,6 +398,9 @@ export function spriteURL(name, scale = 4) {
   if (!cache.has(key)) cache.set(key, spriteCanvas(name, scale).toDataURL());
   return cache.get(key);
 }
+
+/** A sprite's size in its own pixels: [width, height]. */
+export const spriteSize = name => [SPRITES[name][0].length, SPRITES[name].length];
 
 /** Several same-sized sprites side by side: a sprite sheet for steps() animations. */
 export function sheetURL(names, scale = 4) {
@@ -383,6 +545,13 @@ const ICONS = {
   book: 'M4 3.5h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3z M18 20.5h2 M7 7.5h7 M7 11h7',
   phone: 'M6 2.5h4l1.5 4.5-2.5 2a12 12 0 0 0 6 6l2-2.5 4.5 1.5v4a2 2 0 0 1-2 2C11 20 4 13 3.5 4.5a2 2 0 0 1 2-2z',
   lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2',
+  soundOn: 'M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11',
+  soundOff: 'M4 9h4l5-4v14l-5-4H4z M17 9.5l5 5 M22 9.5l-5 5',
+  pause: 'M7 5h3v14H7z M14 5h3v14h-3z',
+  play: 'M7 4.5v15l12-7.5z',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.5 15.5 21 21',
+  photo: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5h.01',
+  home: 'M3 11.5 12 4l9 7.5 M5.5 9.5V20h13V9.5 M10 20v-5h4v5',
   /* socials */
   instagram: 'M4 4h16v16H4z M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M17 7h.010',
   linkedin: 'M4 4h16v16H4z M8 11v5 M8 8h.010 M12 16v-5 M12 13a2 2 0 0 1 4 0v3',

@@ -21,7 +21,7 @@ They decode correctly to the two form URLs, but that was checked in software, no
 ## Done
 
 - All three Google Form links are in `registration.forms` in `data.js`, so the register cards and all 18 event buttons link out live. Hack Quest has its own form, separate from Closed Events.
-- The core committee is on the site, in `team.committee` in `data.js` — nine squads, 24 names, taken from the team's `CORE COMMITTEE.pdf`. It sits in the Crew stage between the student coordinators and the event coordinators. Names only: no phone numbers or emails, so the public point of contact stays the coordinators.
+- The core committee is on the site, in `team.committee` in `data.js` — nine squads, 24 names, taken from the team's `CORE COMMITTEE.pdf`. It is on the Crew HQ page (`crew.html`), between the student coordinators and the event coordinators. Names only: no phone numbers or emails, so the public point of contact stays the coordinators.
 - The footer no longer carries the preview-build line: `preview` in `data.js` is `false`, because all three forms are live.
 - The brochure is downloadable from the How to play section, through a "Download the brochure" button. The file is `site/assets/infofest-2026-brochure.pdf` and holds the final brochure, squeezed losslessly from 45.8 MB down to 11.35 MB — see the README before replacing it, because Cloudflare will not serve a file over 25 MB.
 - Branded QR codes built: `site/assets/img/qr-closed.svg` / `.png` and `qr-gaming.svg` / `.png` — brand gradient, IF logo in the middle. The SVGs are what the site shows; the PNGs are 1400px, for posters and Instagram. Rebuild both with `python tools/make_qr.py` if a link ever changes.
@@ -41,7 +41,13 @@ What the brochure does confirm, in case it helps:
 
 ### 5. Crew photos
 
-The six faculty and student coordinators get pixel avatars right now. For real photos: ask first, crop square to about 400×400, save as `.webp` under 60 KB (squoosh.app does this), put them in `site/assets/img/team/`, then add `photo: 'assets/img/team/name.webp'` to that person in `data.js`.
+The six faculty and student coordinators have photos. Everyone else on Crew HQ, the committee and the event coordinators, shows a pixel avatar until a photo is added. Ask each person first, then put the photo in `photos/crew/` named after them and run `python tools/build_photos.py` (see "Adding photos" in the README).
+
+### 5b. Photos from past fests
+
+Done: the Hall of Fame (`gallery.html`) has 64 photos from 2023, 41 from 2024 and 58 from 2025, from the Google Drive downloads, in the order they were taken. Each year opens on its INFOFEST sign (`cover.jpg`). Left out: one video (`20230811_110439.mp4`, the page shows photos only) and the blurrier of two near-identical 2024 group shots. One photo in the 2023 download was taken on 24 January 2025, on the same camera as the 2024 photos, so it's in 2024.
+
+Each year shows its photo count, not a theme. Still open: a short blurb per year in `gallery.years` in `data.js`, if you want one.
 
 ### 6. Check the link preview
 
@@ -53,7 +59,7 @@ The six faculty and student coordinators get pixel avatars right now. For real p
 - Every "Register" button on every one of the 18 event cards — they should open the right form in a new tab.
 - Every coordinator phone number is tappable and dials correctly.
 - The rules dropdown on each event card opens and reads properly on a phone.
-- The hidden coins, the cheat code and the Bug Smash bonus game still work.
+- The ten hidden coins (eight on the home page, one on Crew HQ, one in the Hall of Fame), the cheat code, and both bonus games: Bug Smash unlocks at 3 coins, Brick Blast at 6, and all ten play the victory tune.
 - Open a GitHub issue for each bug you find.
 
 ## Only if there's time
@@ -62,6 +68,8 @@ The six faculty and student coordinators get pixel avatars right now. For real p
 - A live college scoreboard during the fest, using the points ladder already on the site.
 
 ## Notes on what changed
+
+- The crew moved off the home page onto its own page, Crew HQ (`/crew`), which also lists every event's coordinators and has a search box. The home page keeps a Warp zone with a door to it and one to the Hall of Fame. Old `#team` links redirect to `/crew`.
 
 - The built-in registration form is gone, along with `backend/google-apps-script.js`. Nothing on the site collects personal data any more — it all happens inside Google Forms.
 - Every coordinator's phone number from the brochure is on the site, as agreed. If anyone objects, their number can be removed from `data.js` on its own without touching anything else.

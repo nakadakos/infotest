@@ -24,6 +24,8 @@
        hero can never stay hidden if the main script fails to load. -->
   <script>
     (function (d) {
+      // the crew used to live at #team on this page; it has its own page now
+      if (location.hash === '#team' || location.hash === '#crew') return location.replace('crew');
       d.classList.add('js', 'is-booting');
       window.__bootFallback = setTimeout(function () { d.classList.remove('is-booting'); d.classList.add('is-live'); }, 5000);
     })(document.documentElement);
@@ -55,19 +57,20 @@
       <a href="#about">How to play</a>
       <a href="#events">Events</a>
       <a href="#schedule">Schedule</a>
-      <a href="#team">Crew</a>
       <a href="#venue">Venue</a>
       <a href="#faq">FAQ</a>
+      <a class="hud-page" href="crew">Crew</a>
+      <a class="hud-page" href="gallery" data-if="gallery">Gallery</a>
     </nav>
 
     <div class="hud-stats">
       <div class="hud-score" title="Explore the site to score">
         <span>1UP</span><b id="score">000000</b>
       </div>
-      <div class="hud-coins" title="Coins collected">
-        <i class="coin-ico" aria-hidden="true"></i><b><span id="coin-n">0</span>/<span id="coin-max">8</span></b>
-      </div>
-      <button class="hud-btn" id="sfx" type="button" aria-pressed="false" aria-label="Sound effects">
+      <a class="hud-coins" href="#arcade" title="Coins: open the bonus games">
+        <i class="coin-ico" aria-hidden="true"></i><b><span id="coin-n">0</span>/<span id="coin-max">10</span></b>
+      </a>
+      <button class="hud-btn" id="sfx" type="button" aria-pressed="true" aria-label="Sound effects">
         <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11" />
         </svg>
@@ -160,7 +163,7 @@
         aria-label="Collect coin"></button>
       <div class="wrap">
         <header class="stage-head" data-rv>
-          <button class="about-theme-btn" id="theme-btn" type="button" aria-label="Theme: Arcadeverse">
+          <button class="about-theme-btn" id="theme-btn" type="button" aria-label="Theme: Arcadeverse" data-nosfx>
             <img class="theme-mario" src="assets/img/mario.webp" width="240" height="222" alt="" aria-hidden="true">
             <span class="px-title about-theme">
               <span data-text="Theme">Theme</span>
@@ -285,17 +288,17 @@
       </div>
     </section>
 
-    <!-- ============================ TEAM ============================ -->
-    <section class="stage team" id="team" data-stage="04" data-name="The crew">
+    <!-- ============================ WARP ZONE ============================ -->
+    <!-- the crew and the old photos have their own pages; these are the doors -->
+    <section class="stage warp-zone" id="warp" data-stage="04" data-name="Warp zone">
       <span class="stage-num" aria-hidden="true">04</span>
-      <button class="coin" type="button" data-coin="team" style="--cx:8%;--cy:46px" aria-label="Collect coin"></button>
       <div class="wrap">
         <header class="stage-head" data-rv>
           <p class="stage-tag">Stage 04</p>
-          <h2 class="px-title"><span data-text="The crew">The crew</span></h2>
-          <p class="stage-sub">The players running the machine.</p>
+          <h2 class="px-title"><span data-text="Warp zone">Warp zone</span></h2>
+          <p class="stage-sub">Two doors off the main map: the crew running the fest, and the fests that came before.</p>
         </header>
-        <div id="crew"></div>
+        <div class="doors" id="warp-doors"></div>
       </div>
     </section>
 
@@ -381,26 +384,21 @@
         <div class="faq-list" id="faq-list"></div>
 
         <div class="rulebook" id="rulebook"></div>
+      </div>
+    </section>
 
-        <div class="bonus is-locked" id="bonus" data-rv>
-          <div>
-            <p class="bonus-tag">Bonus stage</p>
-            <h3>Bug Smash</h3>
-            <p class="bonus-desc">Squash the bugs before they reach production. 30 seconds. Don't hit the features.</p>
-            <p class="bonus-lock" id="bonus-lock">Collect 5 coins across the site to unlock (0/5 collected).</p>
-          </div>
-          <button class="btn btn-pink" type="button" id="play-bonus" disabled>Locked (0/5)</button>
-        </div>
-
-        <div class="bonus bonus-brick is-locked" id="brick-bonus" data-rv>
-          <div>
-            <p class="bonus-tag">Bonus stage 2</p>
-            <h3>Brick Blast</h3>
-            <p class="bonus-desc">Bounce the ball, catch power-ups, and smash through the pixel wall to stack bonus points.</p>
-            <p class="bonus-lock" id="brick-lock">Score 5000 points across the site to unlock (0/5000).</p>
-          </div>
-          <button class="btn btn-pink" type="button" id="play-brick" disabled>Locked (0/5000)</button>
-        </div>
+    <!-- ============================ BONUS ROUND ============================ -->
+    <!-- coins hidden around the site power up the two arcade cabinets -->
+    <section class="stage arcade-zone" id="arcade" data-stage="09" data-name="Bonus round">
+      <span class="stage-num" aria-hidden="true">09</span>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">Secret stage</p>
+          <h2 class="px-title"><span data-text="Bonus round">Bonus round</span></h2>
+          <p class="stage-sub">Coins are hidden all over the site, on every page. Find them, feed them to the cabinets, and play.</p>
+        </header>
+        <div class="coinlog frame" id="coinlog" data-rv></div>
+        <div class="cabinets" id="cabinets"></div>
       </div>
     </section>
   </main>
@@ -419,8 +417,15 @@
       <div class="over-score">
         <div><span>Your score</span><b id="final-score">000000</b></div>
         <div><span>Rank</span><b id="final-rank">;</b></div>
-        <div><span>Coins</span><b id="final-coins">0/8</b></div>
+        <div><span>Coins</span><b id="final-coins">0/10</b></div>
       </div>
+
+      <nav class="over-links" aria-label="More pages">
+        <a href="crew">Crew HQ</a>
+        <a href="gallery" data-if="gallery">Hall of Fame</a>
+        <a href="#arcade">Bonus games</a>
+        <a href="assets/infofest-2026-brochure.pdf" download="InfoFest 2026 Brochure.pdf">Brochure</a>
+      </nav>
 
       <div class="over-foot">
         <img src="assets/img/logo-if-160.webp" width="128" height="160" alt="" loading="lazy">
@@ -446,14 +451,14 @@
           </svg></span></span>
       <em>Events</em>
     </a>
-    <a class="deck-btn" href="#faq" style="--c:#b78bff">
+    <a class="deck-btn" href="#schedule" style="--c:#b78bff">
       <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 4h16v12H10l-5 4v-4H4z M9 8.5a3 3 0 1 1 3.6 2.9c-.6.2-.9.6-.9 1.2 M12 14.5h.01" />
+            <path d="M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M8 14h.01 M12 14h.01 M16 14h.01 M8 17h.01 M12 17h.01" />
           </svg></span></span>
-      <em>FAQ</em>
+      <em>Schedule</em>
     </a>
     <a class="deck-start" href="#register"><span>Start</span></a>
-    <a class="deck-btn" href="#team" style="--c:#F5A80C">
+    <a class="deck-btn" href="crew" style="--c:#F5A80C">
       <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20c0-3.3 3-6 7-6s7 2.7 7 6 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.5c2.4.8 4 2.9 4 5.5" />
