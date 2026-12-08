@@ -999,12 +999,24 @@ export const CREW_PHOTOS = {
     "cut": false
   },
   "abrar-shaikh": {
-    "src": "assets/img/crew/abrar-shaikh.webp?v=49bb8a3c",
-    "cut": false
+    "src": "assets/img/crew/abrar-shaikh.webp?v=b68ad2f2",
+    "cut": true
+  },
+  "aditya-kamat": {
+    "src": "assets/img/crew/aditya-kamat.webp?v=eff41d47",
+    "cut": true
+  },
+  "agraj-ekawade": {
+    "src": "assets/img/crew/agraj-ekawade.webp?v=7a0157ff",
+    "cut": true
+  },
+  "anish-ghadi": {
+    "src": "assets/img/crew/anish-ghadi.webp?v=9bad298b",
+    "cut": true
   },
   "apa-mestry": {
-    "src": "assets/img/crew/apa-mestry.webp?v=8ffde076",
-    "cut": false
+    "src": "assets/img/crew/apa-mestry.webp?v=a34ec41c",
+    "cut": true
   },
   "harshada-gaonkar": {
     "src": "assets/img/crew/harshada-gaonkar.webp?v=bc0fbc16",
@@ -1014,52 +1026,72 @@ export const CREW_PHOTOS = {
     "src": "assets/img/crew/james-lobo.webp?v=e65c514d",
     "cut": false
   },
+  "nathan-ave-pereira": {
+    "src": "assets/img/crew/nathan-ave-pereira.webp?v=cb59c5e8",
+    "cut": true
+  },
   "pavitra-davaluri": {
-    "src": "assets/img/crew/pavitra-davaluri.webp?v=a2adcbf8",
-    "cut": false
+    "src": "assets/img/crew/pavitra-davaluri.webp?v=4141b190",
+    "cut": true
   },
   "prachi-gaonkar": {
-    "src": "assets/img/crew/prachi-gaonkar.webp?v=fd90b1d6",
-    "cut": false
+    "src": "assets/img/crew/prachi-gaonkar.webp?v=52df6ff2",
+    "cut": true
   },
   "pranjali-marshelkar": {
-    "src": "assets/img/crew/pranjali-marshelkar.webp?v=2760b6bb",
-    "cut": false
+    "src": "assets/img/crew/pranjali-marshelkar.webp?v=419fd9e9",
+    "cut": true
+  },
+  "rupali-arlekar": {
+    "src": "assets/img/crew/rupali-arlekar.webp?v=42489a4f",
+    "cut": true
+  },
+  "saieel-malvankar": {
+    "src": "assets/img/crew/saieel-malvankar.webp?v=d474181b",
+    "cut": true
   },
   "saini-haldankar": {
-    "src": "assets/img/crew/saini-haldankar.webp?v=831d3303",
-    "cut": false
+    "src": "assets/img/crew/saini-haldankar.webp?v=bef1d595",
+    "cut": true
   },
   "samaan-sayed": {
-    "src": "assets/img/crew/samaan-sayed.webp?v=1f144ab6",
-    "cut": false
+    "src": "assets/img/crew/samaan-sayed.webp?v=018a7b2e",
+    "cut": true
   },
   "samuel-d-souza": {
-    "src": "assets/img/crew/samuel-d-souza.webp?v=82b7e0d0",
-    "cut": false
+    "src": "assets/img/crew/samuel-d-souza.webp?v=58f3333e",
+    "cut": true
+  },
+  "sania-redkar": {
+    "src": "assets/img/crew/sania-redkar.webp?v=d9eb8978",
+    "cut": true
   },
   "saniya-bhartu": {
-    "src": "assets/img/crew/saniya-bhartu.webp?v=566f4bfb",
-    "cut": false
+    "src": "assets/img/crew/saniya-bhartu.webp?v=ab6c90f6",
+    "cut": true
   },
   "shreyash-vaigankar": {
-    "src": "assets/img/crew/shreyash-vaigankar.webp?v=9a50f77d",
-    "cut": false
+    "src": "assets/img/crew/shreyash-vaigankar.webp?v=f6076bf0",
+    "cut": true
   },
   "smit-vengurlekar": {
-    "src": "assets/img/crew/smit-vengurlekar.webp?v=4c14bde1",
-    "cut": false
+    "src": "assets/img/crew/smit-vengurlekar.webp?v=78009cb4",
+    "cut": true
   },
   "srinidhi-sawant": {
-    "src": "assets/img/crew/srinidhi-sawant.webp?v=58fcf57e",
-    "cut": false
+    "src": "assets/img/crew/srinidhi-sawant.webp?v=3ca74a82",
+    "cut": true
+  },
+  "sudipam-naik": {
+    "src": "assets/img/crew/sudipam-naik.webp?v=e82eb80d",
+    "cut": true
   },
   "vedang-phadte": {
     "src": "assets/img/crew/vedang-phadte.webp?v=a612f11c",
     "cut": false
   },
   "yash-vengurlekar": {
-    "src": "assets/img/crew/yash-vengurlekar.webp?v=b995abac",
-    "cut": false
+    "src": "assets/img/crew/yash-vengurlekar.webp?v=539813d2",
+    "cut": true
   }
 };

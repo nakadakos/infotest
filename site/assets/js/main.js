@@ -597,8 +597,10 @@ function initWarp() {
   const host = $('#warp-doors');
   if (!host) return;
   const { faculty, students, committee = [] } = SITE.team;
-  // committee entries can carry a tag, "Abrar Shaikh (Frontend)": just the name here
-  const team = [...faculty, ...students, ...committee.flatMap(g => g.members.map(raw => ({ name: raw.replace(/\s*\(.*\)\s*$/, '') })))];
+  // committee entries can carry a tag, "Abrar Shaikh (Frontend)": just the name here;
+  // someone in two squads gets one face
+  const team = [...faculty, ...students, ...committee.flatMap(g => g.members.map(raw => ({ name: raw.replace(/\s*\(.*\)\s*$/, '') })))]
+    .filter((p, i, all) => all.findIndex(q => slug(q.name) === slug(p.name)) === i);
   const everyone = new Set([...team, ...SITE.events.flatMap(e => e.coords)].map(p => slug(p.name)));
 
   // a wall of faces: people with photos first, the rest as their pixel sprites

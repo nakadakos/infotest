@@ -46,6 +46,18 @@ function face(name, own, tint, cls, art) {
 }
 const artOf = m => (m.icon ? { src: m.icon, frames: m.iconFrames } : null);
 
+/* Saieel's paper is alight: where its tip sits in his photo, percent across
+   and percent down. An ember glows on that spot and smoke curls up off it
+   (pages.css, .smoke). The numbers fit that one photo, so a new photo needs
+   new ones; a card showing no photo gets no smoke. */
+const SMOKE = { 'saieel-malvankar': [33.4, 47] };
+const smoke = (name, pic) => {
+  const at = pic && SMOKE[slug(name)];
+  return at
+    ? `<span class="smoke" style="--sx:${at[0]}%;--sy:${at[1]}%" aria-hidden="true">${'<span class="smoke-puff"></span>'.repeat(6)}<span class="smoke-ember"></span></span>`
+    : '';
+};
+
 /* ---- the coordinators: big cards with contacts ---- */
 function card(m, i, slot, level) {
   const c = TINTS[i % TINTS.length];
@@ -81,7 +93,7 @@ function parties(committee) {
             const ufo = f.pic && slug(name) === UFO_FOR ? ' data-ufo' : '';
             return `
             <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${ufo}>
-              <div class="mini-ava${f.pic ? ' is-screen' : ''}">${f.html}</div>
+              <div class="mini-ava${f.pic ? ' is-screen' : ''}">${f.html}${smoke(name, f.pic)}</div>
               <p class="mini-name">${esc(name)}</p>
               <p class="mini-role">${esc(extra || role)}</p>
             </li>`;
@@ -117,7 +129,8 @@ function coops(events) {
 function render() {
   const { faculty, students, committee = [] } = SITE.team;
   const coords = SITE.events.flatMap(e => e.coords);
-  const members = committee.reduce((n, g) => n + g.members.length, 0);
+  // someone in two squads (Samaan: Web Masters and FIFA) counts once
+  const members = new Set(committee.flatMap(g => g.members.map(raw => slug(split(raw)[0])))).size;
 
   $('#crew-gm').innerHTML = faculty.map((m, i) => card(m, i + 5, 'GM', 'LVL MAX')).join('');
   $('#crew-sc').innerHTML = students.map((m, i) => card(m, i, 'P' + (i + 1), 'LVL ' + seededLevel(m.name + m.role))).join('');
