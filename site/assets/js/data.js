@@ -1452,7 +1452,7 @@ export const SITE = {
         members: [
           "Saieel Malvankar (Valorant head)",
           "Smit Vengurlekar (BGMI head)",
-          "Samaan Sayed (FIFA head)",
+          "Agraj Ekawade (FIFA head)",
         ],
       },
       {

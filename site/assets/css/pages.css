@@ -242,6 +242,21 @@
   animation: blink .8s steps(2, jump-none) infinite;
 }
 
+/* Abrar's card: the chomper runs along his row and eats his photo in four
+   bites (crew.js, chomp). His screen says GAME OVER, then he respawns,
+   blinking. The chomper is the home page's (sprites.js, chompA-C), on a
+   layer over the page like the UFO's. */
+.chomp-layer { position: absolute; left: 0; top: 0; z-index: 75; width: 100%; overflow: hidden; pointer-events: none; }
+.mini-ava.is-eaten .mini-photo, .mini-ava.is-eaten .mini-icon { visibility: hidden; }
+.mini-ava.is-eaten::before { opacity: .45; animation: ufo-static .3s steps(3) infinite; }
+.mini-ava.is-eaten::after {
+  content: "GAME OVER"; position: absolute; left: 0; right: 0; top: 50%; z-index: 4; margin-top: -4px;
+  font: 400 8px/1 var(--px); color: var(--hot); text-align: center; text-shadow: 2px 2px 0 var(--ink);
+  animation: blink .8s steps(2, jump-none) infinite;
+}
+.mini-ava.is-respawn .mini-photo { animation: respawn-blink .16s linear 6; }
+@keyframes respawn-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
+
 /* Saieel's card: the paper in his hand is alight (crew.js, SMOKE). An ember
    glows on its tip and a thin trail of smoke curls up off it; --sx and --sy
    put the tip in the photo. The smoke drops out whenever the photo glitches. */

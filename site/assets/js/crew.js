@@ -89,10 +89,10 @@ function parties(committee) {
           ${g.members.map(raw => {
             const [name, extra] = split(raw);
             const f = face(name, null, c, 'mini');
-            // the UFO's mark (abduct, below): it needs a photo to take
-            const ufo = f.pic && slug(name) === UFO_FOR ? ' data-ufo' : '';
+            // the marks for the UFO and the chomper (abduct, chomp, below): both need a photo to take
+            const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : '';
             return `
-            <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${ufo}>
+            <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}>
               <div class="mini-ava${f.pic ? ' is-screen' : ''}">${f.html}${smoke(name, f.pic)}</div>
               <p class="mini-name">${esc(name)}</p>
               <p class="mini-role">${esc(extra || role)}</p>
@@ -129,7 +129,7 @@ function coops(events) {
 function render() {
   const { faculty, students, committee = [] } = SITE.team;
   const coords = SITE.events.flatMap(e => e.coords);
-  // someone in two squads (Samaan: Web Masters and FIFA) counts once
+  // someone in two squads (Agraj: FIFA head and an all-rounder) counts once
   const members = new Set(committee.flatMap(g => g.members.map(raw => slug(split(raw)[0])))).size;
 
   $('#crew-gm').innerHTML = faculty.map((m, i) => card(m, i + 5, 'GM', 'LVL MAX')).join('');
@@ -225,6 +225,14 @@ const popAt = (el, text, color) => {
   const c = centerOf(el);
   return { x: Math.min(Math.max(c.x, 100), innerWidth - 100), y: c.y - 34, text, color };
 };
+// where an element sits on the page, and so on a layer over it. From the
+// layout, not the screen: the hop on a tap and the slide-in as a section
+// scrolls into view are transforms, and the card ends up where its layout says
+const spot = el => {
+  let x = 0, y = 0;
+  for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+};
 
 function abduct(card) {
   if (ufoBusy) { sfx.miss(); return; }
@@ -237,14 +245,6 @@ function abduct(card) {
   layer.style.height = document.documentElement.scrollHeight + 'px';
   document.body.append(layer);
   const add = (tag, cls) => { const el = document.createElement(tag); el.className = cls; layer.append(el); return el; };
-  // where an element sits on the page, and so on the layer. From the layout,
-  // not the screen: the hop on a tap and the slide-in as a section scrolls
-  // into view are transforms, and the card ends up where its layout says
-  const spot = el => {
-    let x = 0, y = 0;
-    for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
-    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-  };
 
   const s = ava.offsetWidth < 96 ? 3 : 4;
   const [sw, sh] = spriteSize('ufoA'), uw = sw * s, uh = sh * s;
@@ -373,12 +373,141 @@ function abduct(card) {
   at(5760, end);
 }
 
+/* ---- Abrar's card: the chomper eats his photo. A tap on his card sends
+   the home page's chomper (chompA-C in sprites.js) along his row: in from
+   one side of the screen, through his photo in four bites and out the other
+   side. His screen says GAME OVER until he respawns, blinking, a moment
+   later. Like the UFO it runs on a layer over the page (pages.css,
+   .chomp-layer), and a tap during the show just thuds. With reduced motion
+   the chomper only sits by the card while the photo is gone. About 3.5 s. ---- */
+const CHOMP_FOR = 'abrar-shaikh';   // whose card: the slug of their name in data.js
+const BITES = 4, BITE_MS = 170;     // the photo goes in this many bites, this far apart
+let chompBusy = false;
+
+const chompSound = {
+  near: () => sfx.seq([392, 330, 262], 0.08, { type: 'pulse25', vol: 0.05 }),
+  bite: k => { sfx.tone(k % 2 ? 290 : 540, 0.085, { to: k % 2 ? 540 : 290, vol: 0.06 }); sfx.noise(0.05, { hp: 1800, vol: 0.035 }); },
+  gulp: () => { sfx.tone(620, 0.18, { to: 140, vol: 0.07 }); sfx.noise(0.08, { hp: 900, vol: 0.03, delay: 0.05 }); },
+};
+
+function chomp(card) {
+  if (chompBusy) { sfx.miss(); return; }
+  chompBusy = true;
+  const ava = $('.mini-ava', card), photo = $('.mini-photo', ava);
+  const at = (ms, fn) => setTimeout(fn, ms);
+  const layer = document.createElement('div');
+  layer.className = 'chomp-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.height = document.documentElement.scrollHeight + 'px';
+  document.body.append(layer);
+
+  // keep the card clear of the HUD at the top, and of the deck at the bottom on phones
+  const a = spot(ava), W = layer.clientWidth;
+  const css = getComputedStyle(document.documentElement);
+  const top = a.y - scrollY, room = (parseFloat(css.getPropertyValue('--hud-h')) || 54) + 16;
+  const low = top + a.h - (innerHeight - (parseFloat(css.getPropertyValue('--deck-h')) || 0) - 12);
+  const dy = top < room ? top - room : low > 0 ? Math.min(low, top - room) : 0;
+  if (dy) scrollBy(0, dy);
+
+  // the chomper: a little taller than the photo, so it takes it whole
+  const s = Math.max(4, Math.round((a.h * 1.15) / 13)), size = 13 * s;
+  const y = Math.round(a.y + a.h / 2 - size / 2);
+  const dir = Math.random() < 0.5 ? 1 : -1;               // 1: in from the left, heading right
+  const flip = dir > 0 ? '' : ' scaleX(-1)';              // the sprite faces right
+  const mouth = dir > 0 ? size * 0.62 : size * 0.38;      // where it bites, from its left edge
+  const chomper = document.createElement('i');
+  chomper.className = 'cast-actor is-anim chomper';
+  chomper.style.cssText = `width:${size}px;height:${size}px;background-image:url(${sheetURL(['chompA', 'chompB', 'chompC', 'chompB'], s)});--frames:4;--ms:230ms`;
+  layer.append(chomper);
+  const place = (x, offset, easing) => ({ transform: `translate(${Math.round(x)}px, ${y}px)${flip}`, offset, easing });
+
+  const hop = () => { card.classList.remove('picked'); void card.offsetWidth; card.classList.add('picked'); };
+  const eaten = () => {
+    ava.classList.add('is-eaten');
+    chompSound.gulp(); buzz(20);
+    const p = popAt(ava, 'CHOMPED!', '#ff3da6');
+    pop(p.x, p.y, p.text, p.color);
+  };
+  const respawn = blink => {
+    ava.classList.remove('is-eaten');
+    if (blink) { ava.classList.add('is-respawn'); at(1000, () => ava.classList.remove('is-respawn')); }
+    sfx.life(); buzz(16);
+    const p = popAt(ava, 'RESPAWN!', '#5ee6a8');
+    if (!once('crew:chomp', 500, p, '+500 RESPAWN')) pop(p.x, p.y, p.text, p.color);
+  };
+  const end = () => { layer.remove(); chompBusy = false; };
+
+  hop();
+  chompSound.near();
+  buzz(12);
+
+  if (reduced) {
+    // it just sits by the card, on the side with more room, facing it
+    const left = a.x > W - (a.x + a.w);
+    chomper.classList.remove('is-anim');
+    chomper.style.transform = `translate(${Math.round(left ? a.x - size - 6 : a.x + a.w + 6)}px, ${y}px)${left ? '' : ' scaleX(-1)'}`;
+    for (let k = 0; k < BITES; k++) at(k * 130, () => chompSound.bite(k));
+    at(BITES * 130, eaten);
+    at(1100, () => { chomper.hidden = true; });
+    at(1900, () => respawn(false));
+    at(2400, end);
+    return;
+  }
+
+  // in, through the photo a bite at a time, and out the other side
+  const near = dir > 0 ? a.x : a.x + a.w, far = dir > 0 ? a.x + a.w : a.x;
+  const x0 = dir > 0 ? -size - 20 : W + 20, x3 = dir > 0 ? W + 20 : -size - 20;
+  const x1 = near - mouth, x2 = far - mouth;
+  const run = (from, to) => Math.min(Math.max(Math.abs(to - from) / 0.9, 350), 1100);   // 0.9 px a ms
+  const t1 = run(x0, x1), t2 = BITES * BITE_MS, t3 = run(x2, x3), D = t1 + t2 + t3;
+  const steps = ms => `steps(${Math.max(4, Math.round(ms / 50))})`;
+  chomper.animate([
+    place(x0, 0, steps(t1)),
+    place(x1, t1 / D, `steps(${BITES})`),
+    place(x2, (t1 + t2) / D, steps(t3)),
+    place(x3, 1),
+  ], { duration: D, fill: 'forwards' });
+  // the photo goes from the side the chomper comes in, in step with its bites
+  const cut = f => (dir > 0 ? `inset(0 0 0 ${f}%)` : `inset(0 ${f}% 0 0)`);
+  const bites = photo.animate([
+    { clipPath: cut(0), offset: 0 },
+    { clipPath: cut(0), offset: t1 / D, easing: `steps(${BITES})` },
+    { clipPath: cut(100), offset: (t1 + t2) / D },
+    { clipPath: cut(100), offset: 1 },
+  ], { duration: D, fill: 'forwards' });
+  at(t1, () => chomper.style.setProperty('--ms', '120ms'));       // munching faster
+  for (let k = 1; k <= BITES; k++) {
+    at(t1 + k * BITE_MS, () => {
+      chompSound.bite(k);
+      const r = ava.getBoundingClientRect(), f = k / BITES;
+      fx.burst(dir > 0 ? r.left + f * r.width : r.right - f * r.width, r.top + r.height / 2,
+        { n: 8, speed: 3.4, colors: ['#ffffff', '#ff3da6', '#F5E611', '#ffd6f0'] });
+    });
+  }
+  at(t1 + t2, () => {
+    chomper.style.setProperty('--ms', '230ms');
+    chomper.classList.add('is-glow');
+    at(260, () => chomper.classList.remove('is-glow'));
+    eaten();
+  });
+  // gone off the other side: back he comes
+  at(D + 600, () => {
+    bites.cancel();
+    respawn(true);
+    hop();
+    const c = centerOf(ava);
+    fx.burst(c.x, c.y, { n: 20, speed: 4, colors: ['#5ee6a8', '#e9fff4', '#F5E611', '#35c8f0'] });
+  });
+  at(D + 1700, end);
+}
+
 function initPick() {
   if ($('.has-aura')) sfx.load(AURA_SOUND);
   $('#crew-results').addEventListener('click', e => {
     const el = e.target.closest('.pc, .mini');
     if (!el || e.target.closest('a')) return;
     if (el.hasAttribute('data-ufo')) { abduct(el); return; }
+    if (el.hasAttribute('data-chomp')) { chomp(el); return; }
     const at = centerOf($('.pc-ava, .mini-ava', el) || el);
     const aura = $('.has-aura', el);
     if (aura) {
