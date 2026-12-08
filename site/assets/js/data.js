@@ -1409,6 +1409,9 @@ export const SITE = {
         email: "mca2025.2515.chandrakant@unigoa.ac.in",
         phone: "+91 89999 89824",
         photo: "assets/img/chandrakant.webp",
+        // the Pikachu meme he picked, as pixel art burning with an aura
+        icon: "assets/img/chandrakant-aura.png",
+        iconFrames: 6,
       },
     ],
     /* The core committee. Names only, no contact details — the public point

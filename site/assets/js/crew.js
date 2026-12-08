@@ -26,10 +26,11 @@ const wrappable = e => {
 const beat = name => -((parseInt(slug(name).replace(/[^a-z0-9]/g, '').slice(0, 6), 36) || 0) % 9000);
 
 /* ---- a face: the photo on a little CRT, or the pixel sprite ---- */
-/* `art` is someone's own pixel art (an `icon:` in data.js): it takes the
-   generated sprite's place and fills the screen. With more than one frame
-   it plays as an animation and flickers in instead of glitching (pages.css,
-   photo-flicker), and a tap on the card flickers it straight away. */
+/* `art` is someone's own pixel art (an `icon:` in data.js, or ART below for
+   the committee): it takes the generated sprite's place and fills the
+   screen. With more than one frame it plays as an animation and flickers in
+   instead of glitching (pages.css, photo-flicker), and a tap on the card
+   flickers it straight away. */
 function face(name, own, tint, cls, art) {
   const pic = photoOf(name, own);
   const frames = Math.max(1, art?.frames || 1);
@@ -45,6 +46,12 @@ function face(name, own, tint, cls, art) {
   };
 }
 const artOf = m => (m.icon ? { src: m.icon, frames: m.iconFrames } : null);
+
+/* The committee is names only in data.js, so a member's own pixel art goes
+   here, by the name's slug: { src, frames }, like `icon:` and `iconFrames:`
+   on a coordinator, but square to fit the mini card. With frames it gets
+   the aura flicker. Samuel's is the LEGO meme he picked. */
+const ART = { 'samuel-d-souza': { src: 'assets/img/samuel-aura.png', frames: 6 } };
 
 /* Saieel's paper is alight: where its tip sits in his photo, percent across
    and percent down. An ember glows on that spot and smoke curls up off it
@@ -88,12 +95,13 @@ function parties(committee) {
         <ul class="party-list">
           ${g.members.map(raw => {
             const [name, extra] = split(raw);
-            const f = face(name, null, c, 'mini');
+            const art = ART[slug(name)] || null;
+            const f = face(name, null, c, 'mini', art);
             // the marks for the UFO and the chomper (abduct, chomp, below): both need a photo to take
             const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : '';
             return `
             <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}>
-              <div class="mini-ava${f.pic ? ' is-screen' : ''}">${f.html}${smoke(name, f.pic)}</div>
+              <div class="mini-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 ? ' has-aura' : ''}">${f.html}${smoke(name, f.pic)}</div>
               <p class="mini-name">${esc(name)}</p>
               <p class="mini-role">${esc(extra || role)}</p>
             </li>`;
@@ -189,9 +197,10 @@ function initFinder() {
 const AURA_SOUND = 'assets/sounds/aura-power-on.mp3';
 const FLICKER = ['photo-flicker', 'icon-flicker', 'static-flicker'];
 
-/* Sanket sir's aura flickers in 64% of the way into his card's 12 s beat
-   (pages.css, photo-flicker). A tap moves the card's animations to that
-   point, so it flickers now, and the beat carries on from there. */
+/* An aura (Sanket sir's, Chandrakant's, Samuel's) flickers in 64% of the
+   way into its card's 12 s beat (pages.css, photo-flicker). A tap moves the
+   card's animations to that point, so it flickers now, and the beat carries
+   on from there. */
 const AURA_AT = 0.64;
 function flicker(ava) {
   for (const a of ava.getAnimations({ subtree: true })) {

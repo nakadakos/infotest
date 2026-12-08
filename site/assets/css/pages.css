@@ -112,15 +112,16 @@
   animation-delay: var(--d, 0s), 0s;
 }
 
-/* An animated one (Sanket sir's aura) doesn't sit on screen like a sprite: it
-   flickers in. On the card's 12 s beat, 64% in, the photo jolts and the aura
-   flashes in (0.6 s, the last step with a ghost of the photo over it), holds
-   for a clear look (2.4 s), flashes out again (0.72 s), and the photo is back.
-   3.7 s in all, a step every 0.12 s (1%). Kept this long on purpose: at 0.72 s
-   with a 0.3 s look it went by too quickly to see. A tap jumps the card
-   straight to 64% (AURA_AT in crew.js). */
-.is-screen.has-aura .pc-photo { animation-name: photo-flicker; }
-.is-screen.has-aura .pc-icon.is-own.is-anim { animation-name: icon-flicker, art-frames; }
+/* An animated one (the auras: Sanket sir's, Chandrakant's, and Samuel's on
+   his mini card) doesn't sit on screen like a sprite: it flickers in. On the
+   card's 12 s beat, 64% in, the photo jolts and the aura flashes in (0.6 s,
+   the last step with a ghost of the photo over it), holds for a clear look
+   (2.4 s), flashes out again (0.72 s), and the photo is back. 3.7 s in all,
+   a step every 0.12 s (1%). Kept this long on purpose: at 0.72 s with a
+   0.3 s look it went by too quickly to see. A tap jumps the card straight
+   to 64% (AURA_AT in crew.js). */
+.is-screen.has-aura .pc-photo, .is-screen.has-aura .mini-photo { animation-name: photo-flicker; }
+.is-screen.has-aura .pc-icon.is-own.is-anim, .is-screen.has-aura .mini-icon.is-own.is-anim { animation-name: icon-flicker, art-frames; }
 .is-screen.has-aura::before { animation-name: static-flicker; }
 @keyframes photo-flicker {
   0%     { opacity: 1; transform: none; filter: none; }
