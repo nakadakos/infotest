@@ -1420,7 +1420,7 @@ export const SITE = {
         name: "Design Heads",
         members: [
           "Vedang Phadte (Design head)",
-          "Aakanksha Sawant (Design co-head)",
+          "Aakanksha Sawant (Design head)",
         ],
       },
       {
