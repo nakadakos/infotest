@@ -995,11 +995,15 @@ export const GALLERY = {
    The ?v= on each link changes whenever the photo does, so caches never hold back a new one. */
 export const CREW_PHOTOS = {
   "aakanksha-sawant": {
-    "src": "assets/img/crew/aakanksha-sawant.webp?v=8a4f4aef",
+    "src": "assets/img/crew/aakanksha-sawant.webp?v=58ec4bf5",
     "cut": false
   },
   "abrar-shaikh": {
     "src": "assets/img/crew/abrar-shaikh.webp?v=49bb8a3c",
+    "cut": false
+  },
+  "anish-ghadi": {
+    "src": "assets/img/crew/anish-ghadi.webp?v=371a1049",
     "cut": false
   },
   "apa-mestry": {
@@ -1014,8 +1018,12 @@ export const CREW_PHOTOS = {
     "src": "assets/img/crew/james-lobo.webp?v=e65c514d",
     "cut": false
   },
+  "nathan-ave-pereira": {
+    "src": "assets/img/crew/nathan-ave-pereira.webp?v=93d6c8d2",
+    "cut": false
+  },
   "pavitra-davaluri": {
-    "src": "assets/img/crew/pavitra-davaluri.webp?v=a2adcbf8",
+    "src": "assets/img/crew/pavitra-davaluri.webp?v=47e44868",
     "cut": false
   },
   "prachi-gaonkar": {
@@ -1023,11 +1031,23 @@ export const CREW_PHOTOS = {
     "cut": false
   },
   "pranjali-marshelkar": {
-    "src": "assets/img/crew/pranjali-marshelkar.webp?v=2760b6bb",
+    "src": "assets/img/crew/pranjali-marshelkar.webp?v=05a52d61",
+    "cut": false
+  },
+  "rupali-arlekar": {
+    "src": "assets/img/crew/rupali-arlekar.webp?v=6e343e43",
+    "cut": false
+  },
+  "saieel-malvankar": {
+    "src": "assets/img/crew/saieel-malvankar.webp?v=8aac5556",
     "cut": false
   },
   "saini-haldankar": {
     "src": "assets/img/crew/saini-haldankar.webp?v=831d3303",
+    "cut": false
+  },
+  "sakshi-gaonkar": {
+    "src": "assets/img/crew/sakshi-gaonkar.webp?v=6ce4416f",
     "cut": false
   },
   "samaan-sayed": {
@@ -1038,8 +1058,16 @@ export const CREW_PHOTOS = {
     "src": "assets/img/crew/samuel-d-souza.webp?v=82b7e0d0",
     "cut": false
   },
+  "sania-redkar": {
+    "src": "assets/img/crew/sania-redkar.webp?v=e3bf8fcb",
+    "cut": false
+  },
   "saniya-bhartu": {
-    "src": "assets/img/crew/saniya-bhartu.webp?v=566f4bfb",
+    "src": "assets/img/crew/saniya-bhartu.webp?v=62805824",
+    "cut": false
+  },
+  "saniya-sawal": {
+    "src": "assets/img/crew/saniya-sawal.webp?v=33c59107",
     "cut": false
   },
   "shreyash-vaigankar": {
@@ -1051,15 +1079,23 @@ export const CREW_PHOTOS = {
     "cut": false
   },
   "srinidhi-sawant": {
-    "src": "assets/img/crew/srinidhi-sawant.webp?v=58fcf57e",
+    "src": "assets/img/crew/srinidhi-sawant.webp?v=13ed04a0",
+    "cut": false
+  },
+  "sudipam-naik": {
+    "src": "assets/img/crew/sudipam-naik.webp?v=357bc593",
     "cut": false
   },
   "vedang-phadte": {
-    "src": "assets/img/crew/vedang-phadte.webp?v=a612f11c",
+    "src": "assets/img/crew/vedang-phadte.webp?v=02038f6d",
+    "cut": false
+  },
+  "vishwam-dicholkar": {
+    "src": "assets/img/crew/vishwam-dicholkar.webp?v=1b20de8c",
     "cut": false
   },
   "yash-vengurlekar": {
-    "src": "assets/img/crew/yash-vengurlekar.webp?v=b995abac",
+    "src": "assets/img/crew/yash-vengurlekar.webp?v=81743ddb",
     "cut": false
   }
 };
