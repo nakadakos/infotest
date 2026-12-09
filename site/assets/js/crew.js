@@ -53,7 +53,7 @@ const artOf = m => (m.icon ? { src: m.icon, frames: m.iconFrames, story: m.iconS
    the aura flicker. Samuel's is the LEGO meme he picked. */
 const ART = {
   'samuel-d-souza': { src: 'assets/img/samuel-aura.png', frames: 6 },
-  'prachi-gaonkar': { src: 'assets/img/prachi-aura.png?v=cat', frames: 6 },  // a ginger cat, blinking
+  'prachi-gaonkar': { src: 'assets/img/prachi-aura.png?v=pup', frames: 6 },   // a cream wolf pup, laughing, tongue out
   'saini-haldankar': { src: 'assets/img/saini-aura.png?v=rosetta', frames: 6 }, // an espresso, a rosetta poured leaf by leaf, steam
   'shreyash-vaigankar': { src: 'assets/img/shreyash-aura.png?v=vibe', frames: 6 }, // seen from behind, pointing out over a glittering sea
   'apa-mestry': { src: 'assets/img/apa-aura.png?v=vibe', frames: 6 },              // a chunky 3/4 coupe, white lightning decals, big wing
@@ -117,7 +117,7 @@ function parties(committee) {
             const f = face(name, null, c, 'mini', art);
             // the marks for the UFO and the chomper (abduct, chomp, below): both need a photo to take
             const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : slug(name) === MELON_FOR ? ' data-melon' : '';
-            const gear = slug(name) === GEARS_FOR ? ' data-gears' : '';
+            const gear = slug(name) === GEARS_FOR ? ' data-gears' : slug(name) === CHEEP_FOR ? ' data-cheep' : '';
             return `
             <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}${gear}>
               <div class="mini-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 && !art.glitch ? ' has-aura' : ''}">${f.html}${smoke(name, f.pic)}</div>
@@ -214,6 +214,15 @@ function initFinder() {
 
 /* ---- tap a card: the sprite hops and the screen glitches ---- */
 const AURA_SOUND = 'assets/sounds/aura-power-on.mp3';
+/* Aakanksha's chick cheeps instead: two rising peeps, short and soft-toned */
+const CHEEP_FOR = 'aakanksha-sawant';
+const peep = (f, delay, vol) => {
+  // a held sine sweeping up, with a soft triangle an octave down for body,
+  // so it carries on small speakers without getting shrill
+  sfx.tone(f, 0.13, { type: 'sine', to: f * 1.45, vol, hold: true, delay });
+  sfx.tone(f / 2, 0.13, { type: 'triangle', to: f * 0.72, vol: vol * 0.45, hold: true, delay });
+};
+const cheep = () => { peep(1500, 0, 0.13); peep(1700, 0.18, 0.11); };
 const FLICKER = ['photo-flicker', 'icon-flicker', 'static-flicker'];
 
 /* An aura (Sanket sir's, Chandrakant's, Samuel's) flickers in 64% of the
@@ -867,7 +876,8 @@ function initPick() {
         if (el.hasAttribute('data-gears')) gears(el);
         fx.burst(at.x, at.y, { n: 24, speed: 4.6, colors: ['#ff3da6', '#b78bff', '#ffd6f0', '#ffffff'] });
       }
-      sfx.clip(AURA_SOUND, { vol: 0.5 });
+      if (el.hasAttribute('data-cheep')) cheep();
+      else sfx.clip(AURA_SOUND, { vol: 0.5 });
       buzz(24);
       if (!once('crew:aura', 500, { x: at.x, y: at.y - 30 }, '+500 AURA')) pop(at.x, at.y - 30, '+AURA', '#ff3da6');
       return;
