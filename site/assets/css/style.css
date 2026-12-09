@@ -684,7 +684,12 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
 .ss-prize span { font: 400 7px/1.5 var(--px); text-transform: uppercase; color: var(--mute); }
 .ss-prize b { display: inline-flex; align-items: center; gap: 7px; font: 400 13px/1 var(--px); color: var(--yellow); white-space: nowrap; }
 .rs { font: 700 17px/1 var(--ui); }   /* the pixel font has no rupee sign */
-.ss-actions { display: flex; align-items: center; gap: 8px; }
+/* The row is a size container, so a long label never makes it wider than the
+   card. A closed event's button says "Registration closed", which doesn't fit
+   between the arrows on a phone (it used to push the whole card off the
+   screen), so where it can't fit it just says "Closed". */
+.ss-actions { display: flex; align-items: center; gap: 8px; container-type: inline-size; }
+@container (max-width: 380px) { .ss-closed-full { display: none; } }
 .ss-actions .btn { flex: 1; min-width: 0; padding-inline: 10px; }
 .ss-nav { width: 46px; height: 46px; flex: none; display: grid; place-items: center; margin: 2px 2px 10px; color: var(--white); background: rgba(55, 27, 86, .8); box-shadow: -2px 0 0 var(--edge), 2px 0 0 var(--edge), 0 -2px 0 var(--edge), 0 2px 0 var(--edge), 0 8px 0 rgba(0, 0, 0, .45); }
 .ss-nav:active { transform: translateY(4px); }

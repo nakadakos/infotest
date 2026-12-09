@@ -360,7 +360,7 @@ function initEvents() {
         <div class="ss-actions">
           <button class="ss-nav" type="button" data-nav="-1" aria-label="Previous event">${icon('back')}</button>
           ${form && eventClosed(e, form)
-        ? `<button class="btn" type="button" disabled>Registration closed</button>`
+        ? `<button class="btn" type="button" disabled aria-label="Registration closed"><span><span class="ss-closed-full">Registration </span>closed</span></button>`
         : form && form.url
         ? `<a class="btn" href="${esc(form.url)}" target="_blank" rel="noopener" data-join="${esc(e.id)}">Register${icon('link')}</a>`
         : `<a class="btn" href="#register" data-join="${esc(e.id)}">How to register</a>`}
