@@ -50,7 +50,9 @@ export const SITE = {
     open: true,
     deadline: "10 December 2026, 11:59 PM IST",
     /* Registration closes at this moment (IST). A form can close earlier with
-       its own deadlineISO. Past it, its QR is hidden and its buttons are disabled. */
+       its own deadlineISO. Past it, its QR is hidden and its buttons are disabled.
+       An event can stay open later than the rest of its form with its own
+       deadline and deadlineISO (FIFA does); the form stays open until then. */
     deadlineISO: "2026-12-10T23:59:00+05:30",
     note: "Registration is free for every event except Hack Quest, Valorant, FIFA and BGMI. Paid spots are only held once the fee is paid, and receipts are collected at the registration counter.",
 
@@ -878,6 +880,9 @@ export const SITE = {
       kind: "1v1 on PS5",
       category: "gaming",
       form: "gaming",
+      /* FIFA plays on Day 2, so it stays open a day after Valorant and BGMI */
+      deadline: "11 December 2026, 11:59 PM IST",
+      deadlineISO: "2026-12-11T23:59:00+05:30",
       rarity: "",
       blurb:
         "Pick one real club or country, grab a PS5 DualSense and settle it 1v1 on the pitch. Thirty-two players battle in fast four-minute halves with competitive settings locked in and no pausing once the whistle blows.",
@@ -1526,7 +1531,7 @@ export const SITE = {
     },
     {
       q: "How do I register?",
-      a: "Three forms. Everything except Hack Quest and gaming goes through the Main Events form, which your college team leader fills in once for the whole college. Hack Quest has its own Hackathon form, filled in by the team leader. Valorant, FIFA and BGMI go through the Open Gaming form, one submission per tournament. Main Events and Open Gaming close on 10 December 2026, 11:59 PM, and Hackathon closes on 9 December 2026, 6:30 PM.",
+      a: "Three forms. Everything except Hack Quest and gaming goes through the Main Events form, which your college team leader fills in once for the whole college. Hack Quest has its own Hackathon form, filled in by the team leader. Valorant, FIFA and BGMI go through the Open Gaming form, one submission per tournament. Main Events and Open Gaming close on 10 December 2026, 11:59 PM, except FIFA, which stays open until 11 December 2026, 11:59 PM. Hackathon closes on 9 December 2026, 6:30 PM.",
     },
     {
       q: "Is there an entry fee?",

@@ -273,12 +273,20 @@ function initPoints() {
    STAGE 02: EVENTS (character-select screen)
    ========================================================================== */
 let openEvent = null;
-/* a form is closed once its deadline (or the overall one) has passed */
+/* Registration closes at the overall deadline, or at a form's own deadlineISO.
+   An event can stay open after the rest of its form with its own deadline and
+   deadlineISO (FIFA does: it plays on Day 2). Its card then shows that date, and
+   the form stays open until that event has closed too. */
+const closeAt = x => Date.parse(x?.deadlineISO || SITE.registration.deadlineISO);
+const isPast = at => Number.isFinite(at) && Date.now() >= at;
+const lateEvents = f => SITE.events.filter(e => e.form === f?.id && e.deadlineISO);
 function formClosed(f) {
-  const R = SITE.registration;
-  if (!R.open) return true;
-  const at = Date.parse(f?.deadlineISO || R.deadlineISO);
-  return Number.isFinite(at) && Date.now() >= at;
+  if (!SITE.registration.open) return true;
+  return isPast(Math.max(closeAt(f), ...lateEvents(f).map(e => closeAt(e))));
+}
+function eventClosed(e, f) {
+  if (!SITE.registration.open) return true;
+  return isPast(closeAt(e.deadlineISO ? e : f));
 }
 
 function initEvents() {
@@ -351,14 +359,14 @@ function initEvents() {
 
         <div class="ss-actions">
           <button class="ss-nav" type="button" data-nav="-1" aria-label="Previous event">${icon('back')}</button>
-          ${form && formClosed(form)
+          ${form && eventClosed(e, form)
         ? `<button class="btn" type="button" disabled>Registration closed</button>`
         : form && form.url
         ? `<a class="btn" href="${esc(form.url)}" target="_blank" rel="noopener" data-join="${esc(e.id)}">Register${icon('link')}</a>`
         : `<a class="btn" href="#register" data-join="${esc(e.id)}">How to register</a>`}
           <button class="ss-nav" type="button" data-nav="1" aria-label="Next event">${icon('arrow')}</button>
         </div>
-        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · ${formClosed(form) ? 'closed' : 'closes'} ${esc(form.deadline || SITE.registration.deadline)}</p>` : ''}
+        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · ${eventClosed(e, form) ? 'closed' : 'closes'} ${esc(e.deadline || form.deadline || SITE.registration.deadline)}</p>` : ''}
       </div>
     </div>`;
   };
@@ -682,13 +690,29 @@ function initRegisterHub() {
   const counts = {};
   for (const e of SITE.events) counts[e.form] = (counts[e.form] || 0) + 1;
 
+  /* A form's closing line: "Closes <date>", plus each event that stays open
+     longer (FIFA). Once the form's own date has passed, it says which events
+     have closed and which are still open. */
+  const deadlines = (f, shut) => {
+    const late = lateEvents(f).filter(e => e.deadline);
+    if (!shut && late.length && isPast(closeAt(f))) {
+      const done = SITE.events.filter(e => e.form === f.id && !e.deadlineISO).map(e => esc(e.name));
+      const open = late.filter(e => !eventClosed(e, f)).map(e => `${esc(e.name)} closes <b>${esc(e.deadline)}</b>`);
+      return [done.length ? `${done.join(' and ')} closed` : '', ...open].filter(Boolean).join(' · ');
+    }
+    return `${shut ? 'Closed' : 'Closes'} <b>${esc(f.deadline || R.deadline)}</b>${late.map(e => ` · ${esc(e.name)} <b>${esc(e.deadline)}</b>`).join('')}`;
+  };
+
   const render = again => {
-    if (R.forms.every(formClosed)) {
+    if (R.forms.every(f => formClosed(f))) {
+      // the last deadline of all (an event can run past its form's, like FIFA)
+      const last = [R, ...R.forms, ...SITE.events].filter(x => x.deadline && x.deadlineISO)
+        .reduce((a, x) => (closeAt(x) > closeAt(a) ? x : a), R);
       hub.innerHTML = `
       <div class="reg-closed frame" data-rv>
         <p class="rc-kicker">Game over</p>
         <h3 class="rc-title">Registrations closed</h3>
-        <p class="rc-copy">Sign-ups shut on ${esc(R.deadline)}. If you already registered, watch your event's WhatsApp group for everything else.</p>
+        <p class="rc-copy">Sign-ups shut on ${esc(last.deadline)}. If you already registered, watch your event's WhatsApp group for everything else.</p>
         <a class="btn btn-ghost" href="${esc(SITE.socials.instagram)}" target="_blank" rel="noopener">Follow for next year</a>
       </div>`;
       // the page's own register buttons now just lead to this notice
@@ -727,7 +751,7 @@ function initRegisterHub() {
                 ${live
           ? `<a class="btn btn-start" href="${esc(f.url)}" target="_blank" rel="noopener" data-reg="${esc(f.id)}"><span class="btn-arrow" aria-hidden="true"></span>Open form</a>`
           : `<button class="btn btn-start" type="button" disabled><span class="btn-arrow" aria-hidden="true"></span>${shut ? 'Closed' : 'Opening soon'}</button>`}
-                <p class="rf-deadline">${shut ? 'Closed' : 'Closes'} <b>${esc(f.deadline || R.deadline)}</b></p>
+                <p class="rf-deadline">${deadlines(f, shut)}</p>
               </div>
             </div>
           </div>
@@ -735,8 +759,9 @@ function initRegisterHub() {
       }).join('')}
     </div>
     <p class="reg-note" id="reg-note">${esc(R.note)}</p>`;
-      // wake up when the next form closes, if the page is still open then
-      const next = Math.min(...R.forms.filter(f => !formClosed(f)).map(f => Date.parse(f.deadlineISO || R.deadlineISO)));
+      // wake up when the next deadline passes (a form's, or an event's that runs
+      // later), if the page is still open then
+      const next = Math.min(...[...R.forms, ...SITE.events.filter(e => e.deadlineISO)].map(x => closeAt(x)).filter(t => t > Date.now()));
       const ms = next - Date.now() + 1000;
       if (Number.isFinite(ms) && ms < 2 ** 31 - 1) setTimeout(() => render(true), ms);
     }
