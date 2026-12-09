@@ -880,12 +880,12 @@ export const SITE = {
       form: "gaming",
       rarity: "",
       blurb:
-        "Pick one real club or country, grab a PS5 DualSense and settle it 1v1 on the pitch. Sixteen players battle in fast four-minute halves with competitive settings locked in and no pausing once the whistle blows.",
+        "Pick one real club or country, grab a PS5 DualSense and settle it 1v1 on the pitch. Thirty-two players battle in fast four-minute halves with competitive settings locked in and no pausing once the whistle blows.",
       players: "Solo",
       duration: "Day 2 · kick-off 11:00 AM",
       fee: "₹49 per player",
       prize: "₹3,000",
-      cap: "Max 16 players + 4 waitlist",
+      cap: "Max 32 players + 4 waitlist",
       coords: [
         { name: "Samaan Sayed", phone: "+91 99239 43323" },
         { name: "Agraj Ekawade", phone: "+91 82086 24543" },
@@ -957,7 +957,7 @@ export const SITE = {
       title: "Teams and caps",
       items: [
         "For every event except the ones below, only one team of up to 20 participants is allowed per college.",
-        "FIFA: maximum 16 solo participants. Valorant: maximum 16 teams of 5 players plus 1 substitute.",
+        "FIFA: maximum 32 solo participants. Valorant: maximum 16 teams of 5 players plus 1 substitute.",
         "If rescheduling makes two of your events clash, you must choose one.",
         "Points earned in Hack Quest and the Open Gaming events do not count toward your college's overall tally.",
       ],
@@ -1542,7 +1542,7 @@ export const SITE = {
     },
     {
       q: "How many people can my college send?",
-      a: "One team of up to 20 participants per college for most events. FIFA takes a maximum of 16 solo players and Valorant a maximum of 16 teams of 5 plus a substitute.",
+      a: "One team of up to 20 participants per college for most events. FIFA takes a maximum of 32 solo players and Valorant a maximum of 16 teams of 5 plus a substitute.",
     },
     {
       q: "What should I bring?",

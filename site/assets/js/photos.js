@@ -1011,7 +1011,7 @@ export const CREW_PHOTOS = {
     "cut": true
   },
   "agraj-ekawade": {
-    "src": "assets/img/crew/agraj-ekawade.webp?v=7a0157ff",
+    "src": "assets/img/crew/agraj-ekawade.webp?v=b8bccd25",
     "cut": true
   },
   "anish-ghadi": {
