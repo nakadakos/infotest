@@ -1103,7 +1103,7 @@ export const CREW_PHOTOS = {
     "cut": true
   },
   "vishwam-dicholkar": {
-    "src": "assets/img/crew/vishwam-dicholkar.webp?v=ea6c5070",
+    "src": "assets/img/crew/vishwam-dicholkar.webp?v=28dd6ed1",
     "cut": true
   },
   "yash-vengurlekar": {

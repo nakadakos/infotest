@@ -63,9 +63,10 @@ const ART = {
   'yash-vengurlekar': { src: 'assets/img/yash-aura.png', frames: 6 },       // a hooded cyber-samurai, LED-teeth half-mask lighting up, katana hilt, neon city
   // a happy chick with a three-spiked star head, hatching out of an arcade-patterned egg
   'aakanksha-sawant': { src: 'assets/img/aakanksha-aura.png?v=spikes', frames: 6 },
-  // Nathan's card glitches to the dark face his watermelon leaves behind (splat, below)
+  // Nathan's card glitches to the dark face his watermelon leaves behind (splat, below),
+  // with a red pixel apple by its grin: his Death Note (Light Yagami) reference
   // (glitch: it glitches in like everyone's sprite, its eyes looking around, rather than flickering like an aura)
-  'nathan-ave-pereira': { src: 'assets/img/nathan-dark.png', frames: 6, glitch: true },
+  'nathan-ave-pereira': { src: 'assets/img/nathan-dark.png?v=apple', frames: 6, glitch: true },
 };
 /* ... and at the end of his flicker on a tap, his blocks come apart and
    turn into spinning see-through blue gears (gears(), below) */
