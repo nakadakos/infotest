@@ -8,7 +8,7 @@ import {
   SITE, sfx, buzz, icon, $, $$, esc, reduced, fx, centerOf, once, pop,
   initCore, initStages, photoOf, slug,
 } from './core.js';
-import { avatarURL, seededLevel, sheetURL, spriteSize } from './sprites.js';
+import { avatarURL, seededLevel, sheetURL, spriteSize, spriteURL } from './sprites.js';
 
 const TINTS = ['#ff3da6', '#35c8f0', '#F5E611', '#5ee6a8', '#F5A80C', '#b78bff', '#ff6b5e', '#5aa9ff'];
 const tel = p => p.replace(/[^\d+]/g, '');
@@ -37,7 +37,7 @@ function face(name, own, tint, cls, art) {
   const sprite = art
     // the image goes in the inline style, so its path is read from the page;
     // a url() handed over in a custom property would be read from the CSS file's folder
-    ? `<i class="${cls}-icon is-own${frames > 1 ? ' is-anim' : ''}" style="background-image:url('${esc(art.src)}');--frames:${frames}" aria-hidden="true"></i>`
+    ? `<i class="${cls}-icon is-own${frames > 1 ? ' is-anim' : ''}${art.story ? ' is-story' : ''}" style="background-image:url('${esc(art.src)}');--frames:${frames}" aria-hidden="true"></i>`
     : `<img class="${cls}-icon" src="${avatarURL(name, tint)}" alt="" width="88" height="88">`;
   if (!pic) return { pic, html: sprite };
   return {
@@ -45,13 +45,31 @@ function face(name, own, tint, cls, art) {
     html: `${sprite}<img class="${cls}-photo${pic.cut ? ' is-cut' : ''}" src="${esc(pic.src)}" alt="${esc(name)}" loading="lazy" decoding="async">`,
   };
 }
-const artOf = m => (m.icon ? { src: m.icon, frames: m.iconFrames } : null);
+const artOf = m => (m.icon ? { src: m.icon, frames: m.iconFrames, story: m.iconStory } : null);
 
 /* The committee is names only in data.js, so a member's own pixel art goes
    here, by the name's slug: { src, frames }, like `icon:` and `iconFrames:`
    on a coordinator, but square to fit the mini card. With frames it gets
    the aura flicker. Samuel's is the LEGO meme he picked. */
-const ART = { 'samuel-d-souza': { src: 'assets/img/samuel-aura.png', frames: 6 } };
+const ART = {
+  'samuel-d-souza': { src: 'assets/img/samuel-aura.png', frames: 6 },
+  'prachi-gaonkar': { src: 'assets/img/prachi-aura.png?v=cat', frames: 6 },  // a ginger cat, blinking
+  'saini-haldankar': { src: 'assets/img/saini-aura.png?v=rosetta', frames: 6 }, // an espresso, a rosetta poured leaf by leaf, steam
+  'shreyash-vaigankar': { src: 'assets/img/shreyash-aura.png?v=vibe', frames: 6 }, // seen from behind, pointing out over a glittering sea
+  'apa-mestry': { src: 'assets/img/apa-aura.png?v=vibe', frames: 6 },              // a chunky 3/4 coupe, white lightning decals, big wing
+  'james-lobo': { src: 'assets/img/james-aura.png?v=vibe', frames: 6 },            // a tower speaker, woofers pumping, waves rolling out
+  'rupali-arlekar': { src: 'assets/img/rupali-aura.png?v=tux', frames: 6 },  // a tuxedo cat, blinking
+  'sudipam-naik': { src: 'assets/img/sudipam-aura.png?v=red', frames: 6 },        // a hand tipping a hat brim over the eyes, a huge grin, red tee
+  'yash-vengurlekar': { src: 'assets/img/yash-aura.png', frames: 6 },       // a hooded cyber-samurai, LED-teeth half-mask lighting up, katana hilt, neon city
+  // a happy chick with a three-spiked star head, hatching out of an arcade-patterned egg
+  'aakanksha-sawant': { src: 'assets/img/aakanksha-aura.png?v=spikes', frames: 6 },
+  // Nathan's card glitches to the dark face his watermelon leaves behind (splat, below)
+  // (glitch: it glitches in like everyone's sprite, its eyes looking around, rather than flickering like an aura)
+  'nathan-ave-pereira': { src: 'assets/img/nathan-dark.png', frames: 6, glitch: true },
+};
+/* ... and at the end of his flicker on a tap, his blocks come apart and
+   turn into spinning see-through blue gears (gears(), below) */
+const GEARS_FOR = 'samuel-d-souza';
 
 /* Saieel's paper is alight: where its tip sits in his photo, percent across
    and percent down. An ember glows on that spot and smoke curls up off it
@@ -73,7 +91,7 @@ function card(m, i, slot, level) {
   return `
     <article class="pc" data-rv data-q="${searchable(m.name, m.role, slot)}" style="--c:${c};--rv-i:${i % 4};--d:${beat(m.name)}ms">
       <div class="pc-top"><span>${slot}</span><span>${level}</span></div>
-      <div class="pc-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 ? ' has-aura' : ''}">${f.html}</div>
+      <div class="pc-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 && !art.glitch ? ' has-aura' : ''}">${f.html}</div>
       <h3 class="pc-name">${esc(m.name)}</h3>
       <p class="pc-role">${esc(m.role)}</p>
       <p class="pc-contact">
@@ -98,10 +116,11 @@ function parties(committee) {
             const art = ART[slug(name)] || null;
             const f = face(name, null, c, 'mini', art);
             // the marks for the UFO and the chomper (abduct, chomp, below): both need a photo to take
-            const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : '';
+            const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : slug(name) === MELON_FOR ? ' data-melon' : '';
+            const gear = slug(name) === GEARS_FOR ? ' data-gears' : '';
             return `
-            <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}>
-              <div class="mini-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 ? ' has-aura' : ''}">${f.html}${smoke(name, f.pic)}</div>
+            <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}${gear}>
+              <div class="mini-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 && !art.glitch ? ' has-aura' : ''}">${f.html}${smoke(name, f.pic)}</div>
               <p class="mini-name">${esc(name)}</p>
               <p class="mini-role">${esc(extra || role)}</p>
             </li>`;
@@ -202,12 +221,33 @@ const FLICKER = ['photo-flicker', 'icon-flicker', 'static-flicker'];
    card's animations to that point, so it flickers now, and the beat carries
    on from there. */
 const AURA_AT = 0.64;
+/* A story aura (`iconStory:` in data.js, like Masoom's transformation)
+   plays its frames once across the clear look instead of looping fast:
+   2.4 s a pass, lined up to start 8.04 s into the beat (pages.css,
+   .is-story). STORY_FROM is that line-up as a delay; flicker() keeps the
+   frames in step with the flicker when a tap jumps it. */
+const STORY_MS = 2400, STORY_FROM = -1560;
 function flicker(ava) {
   for (const a of ava.getAnimations({ subtree: true })) {
+    if (a.animationName === 'art-frames' && a.effect.target.classList.contains('is-story')) {
+      const { delay } = a.effect.getTiming();
+      a.currentTime = delay + ((AURA_AT * 12000 - STORY_FROM) % STORY_MS);
+      continue;
+    }
     if (!FLICKER.includes(a.animationName)) continue;
     const { duration, delay } = a.effect.getTiming();
     a.currentTime = ((AURA_AT * duration + delay) % duration + duration) % duration;
   }
+}
+
+/* A show that swaps a photo's animation for its own (headless, respawn
+   blink) restarts the photo's 12 s glitch from zero when it hands it back,
+   out of step with the sprite's: the photo would then sit on top while the
+   sprite glitches in. This puts the photo's beat back on the sprite's. */
+function resync(ava) {
+  const beat = el => el?.getAnimations().find(a => a.effect.getTiming().duration === 12000);
+  const ref = beat($('.mini-icon, .pc-icon', ava)), photo = beat($('.mini-photo, .pc-photo', ava));
+  if (ref && photo) photo.currentTime = ref.currentTime;
 }
 
 /* ---- Samaan's card: a UFO beams his photo up, flies off with it, and
@@ -439,7 +479,8 @@ function chomp(card) {
   };
   const respawn = blink => {
     ava.classList.remove('is-eaten');
-    if (blink) { ava.classList.add('is-respawn'); at(1000, () => ava.classList.remove('is-respawn')); }
+    resync(ava);
+    if (blink) { ava.classList.add('is-respawn'); at(1000, () => { ava.classList.remove('is-respawn'); resync(ava); }); }
     sfx.life(); buzz(16);
     const p = popAt(ava, 'RESPAWN!', '#5ee6a8');
     if (!once('crew:chomp', 500, p, '+500 RESPAWN')) pop(p.x, p.y, p.text, p.color);
@@ -510,6 +551,299 @@ function chomp(card) {
   at(D + 1700, end);
 }
 
+/* ---- Nathan's card: his head turns into a watermelon, swells, and bursts.
+   A tap on his card drops a pixel melon (sprites.js, melon) over his head;
+   it throbs three times, redder each time, then bursts into slices, chunks
+   and seeds that fly off the card under gravity, juice splats over the
+   screen, and the card goes dark but for two eyes looking around over a
+   grin, until his head grows back, blinking. Like
+   the UFO and the chomper it runs on a layer over the page (pages.css,
+   .melon-layer), and a tap during the show just thuds. With reduced motion
+   nothing flies: the melon shows, the photo goes headless, and comes back.
+   About 3.6 s. ---- */
+const MELON_FOR = 'nathan-ave-pereira';   // whose card: the slug of their name in data.js
+// where his head is in his photo, in percent of its frame: centre, width, height
+const HEAD = { x: 55, y: 36, w: 64, h: 62 };
+let melonBusy = false;
+
+const melonSound = {
+  pop: () => sfx.seq([523, 659, 880], 0.06, { type: 'pulse25', vol: 0.05 }),
+  swell: k => sfx.tone(160 + k * 70, 0.22, { type: 'pulse12', to: 260 + k * 110, vol: 0.05, vib: 0.2 }),
+  boom: () => {
+    sfx.noise(0.45, { hp: 120, vol: 0.12 });
+    sfx.tone(140, 0.4, { to: 40, vol: 0.09 });
+    sfx.noise(0.25, { hp: 2600, vol: 0.05, delay: 0.05 });
+  },
+  drip: () => sfx.seq([988, 0, 740, 0, 587], 0.07, { type: 'triangle', vol: 0.03 }),
+};
+
+function splat(card) {
+  if (melonBusy) { sfx.miss(); return; }
+  melonBusy = true;
+  const ava = $('.mini-ava', card);
+  const at = (ms, fn) => setTimeout(fn, ms);
+  const layer = document.createElement('div');
+  layer.className = 'melon-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.height = document.documentElement.scrollHeight + 'px';
+  document.body.append(layer);
+  const add = (cls, sprite, s) => {
+    const el = document.createElement('i');
+    const [w, h] = spriteSize(sprite);
+    el.className = 'melon-bit ' + cls;
+    el.style.cssText = `width:${w * s}px;height:${h * s}px;background-image:url(${spriteURL(sprite, s)})`;
+    layer.append(el);
+    return el;
+  };
+
+  // keep the card clear of the HUD at the top, and of the deck at the bottom on phones
+  const css = getComputedStyle(document.documentElement);
+  let a = spot(ava);
+  const top = a.y - scrollY, room = (parseFloat(css.getPropertyValue('--hud-h')) || 54) + 60;
+  const low = top + a.h - (innerHeight - (parseFloat(css.getPropertyValue('--deck-h')) || 0) - 12);
+  const dy = top < room ? top - room : low > 0 ? Math.min(low, top - room) : 0;
+  if (dy) scrollBy(0, dy);
+  a = spot(ava);
+
+  // the melon: as wide as his head, centred on it
+  const head = { x: a.x + (a.w * HEAD.x) / 100, y: a.y + (a.h * HEAD.y) / 100 };
+  const s = Math.max(3, Math.round((a.w * HEAD.w) / 100 / 16));
+  const [mw, mh] = spriteSize('melon');
+  const melon = add('melon-whole', 'melon', s);
+  melon.style.left = Math.round(head.x - (mw * s) / 2) + 'px';
+  melon.style.top = Math.round(head.y - (mh * s) / 2) + 'px';
+
+  const hop = () => { card.classList.remove('picked'); void card.offsetWidth; card.classList.add('picked'); };
+  // what's left once it's gone: the card goes dark, two eyes look around, and a grin
+  const dark = document.createElement('div');
+  dark.className = 'melon-dark';
+  dark.style.cssText = `left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px`;
+  dark.hidden = true;
+  layer.append(dark);
+  const es = Math.max(2, Math.round((a.w * 0.13) / 7)), gs = Math.max(2, Math.round((a.w * 0.5) / 20));
+  const eyes = [36, 64].map(x => {
+    const e = document.createElement('i');
+    e.className = 'melon-eye';
+    e.style.cssText = `width:${7 * es}px;height:${3 * es}px;left:${x}%;top:40%;background-image:url(${spriteURL('darkEyeC', es)})`;
+    dark.append(e);
+    return e;
+  });
+  const grin = document.createElement('i');
+  grin.className = 'melon-eye';
+  grin.style.cssText = `width:${20 * gs}px;height:${5 * gs}px;left:50%;top:66%;background-image:url(${spriteURL('darkGrin', gs)})`;
+  dark.append(grin);
+  eyes.forEach(e => { e.style.opacity = 0; });
+  grin.style.opacity = 0;
+  const fadeIn = (el, ms) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'steps(4)', fill: 'forwards' });
+  // after the burst, once the bits have flown: dark, then the eyes look
+  // around, then the grin, then (regrow) back to his photo
+  const DARK = 1500, EYES = 1900, GRIN = 3200, BACK = 4400;
+  const scene = () => {
+    layer.querySelectorAll('.melon-bit, .melon-juice').forEach(el => el !== dark && el.remove());
+    dark.hidden = false;
+    fadeIn(dark, 300);
+    at(EYES - DARK, () => {
+      eyes.forEach(e => fadeIn(e, 400));
+      if (!reduced) ['L', 'C', 'R', 'R', 'C', 'L', 'C'].forEach((d, i) => at(450 + i * 150, () => look(d)));
+    });
+    at(GRIN - DARK, () => { fadeIn(grin, 350); sfx.tone(196, 0.5, { type: 'triangle', to: 98, vol: 0.04 }); });
+  };
+  const look = dir => eyes.forEach(e => { e.style.backgroundImage = `url(${spriteURL('darkEye' + dir, es)})`; });
+  const burst = () => {
+    melon.remove();
+    ava.classList.add('is-splat');
+    melonSound.boom(); buzz([30, 20, 40]);
+    const p = popAt(ava, 'SPLAT!', '#ff4d6d');
+    pop(p.x, p.y, p.text, p.color);
+  };
+  const regrow = blink => {
+    dark.remove();
+    ava.classList.remove('is-splat');
+    resync(ava);
+    if (blink) { ava.classList.add('is-respawn'); at(1000, () => { ava.classList.remove('is-respawn'); resync(ava); }); }
+    sfx.life(); buzz(16);
+    const p = popAt(ava, 'HEAD REGROWN!', '#5ee6a8');
+    if (!once('crew:melon', 500, p, '+500 HEAD REGROWN')) pop(p.x, p.y, p.text, p.color);
+  };
+  const end = () => { layer.remove(); melonBusy = false; };
+
+  hop();
+  melonSound.pop();
+  buzz(12);
+
+  if (reduced) {
+    at(900, burst);
+    at(900 + 400, () => { scene(); eyes.forEach(e => { e.getAnimations().forEach(x => x.finish()); }); });
+    at(900 + 2400, () => regrow(false));
+    at(900 + 2900, end);
+    return;
+  }
+
+  // the melon lands on his head, then throbs three times, redder each time
+  melon.animate([
+    { transform: 'translateY(-40px) scale(.4)', opacity: 0 },
+    { transform: 'translateY(4px) scale(1.1, .9)', opacity: 1, offset: 0.7 },
+    { transform: 'none', opacity: 1 },
+  ], { duration: 320, easing: 'steps(6)', fill: 'forwards' });
+  for (let k = 0; k < 3; k++) {
+    at(420 + k * 380, () => {
+      melonSound.swell(k);
+      const g = 1.12 + k * 0.08;
+      melon.animate([
+        { transform: 'scale(1)', filter: 'none' },
+        { transform: `scale(${g}, ${g - 0.06}) rotate(${k % 2 ? -4 : 4}deg)`, filter: `saturate(${1.4 + k * 0.4}) hue-rotate(${-30 - k * 35}deg) brightness(${1.1 + k * 0.1})` },
+        { transform: `scale(${1 + k * 0.04})`, filter: 'none' },
+      ], { duration: 340, easing: 'steps(5)', fill: 'forwards' });
+      ava.animate([
+        { transform: 'translate(0, 0)' }, { transform: `translate(${2 + k}px, -1px)` },
+        { transform: `translate(${-2 - k}px, 1px)` }, { transform: 'translate(0, 0)' },
+      ], { duration: 180, easing: 'steps(4)' });
+    });
+  }
+
+  // BOOM: the bits fly off under gravity, spinning
+  const T = 420 + 3 * 380;
+  at(T, () => {
+    burst();
+    const r = ava.getBoundingClientRect();
+    const sx = r.left + (r.width * HEAD.x) / 100, sy = r.top + (r.height * HEAD.y) / 100;
+    fx.burst(sx, sy, { n: 34, speed: 6.5, size: 6, colors: ['#ff4d6d', '#c9264a', '#ff3da6', '#5cc45a', '#1d6b34', '#12041f'] });
+    fx.burst(sx, sy, { n: 14, speed: 3, size: 4, colors: ['#12041f'] });          // seeds
+    const kinds = ['melonSlice', 'melonSlice', 'melonSlice', 'melonChunk', 'melonChunk', 'melonChunk', 'melonChunk',
+      'melonRind', 'melonRind', 'melonRind', 'melonBit', 'melonBit', 'melonBit', 'melonBit'];
+    kinds.forEach((kind, i) => {
+      const bit = add('', kind, Math.max(2, s - (kind === 'melonBit' ? 1 : 0)));
+      const [bw, bh] = spriteSize(kind);
+      const x0 = head.x - (bw * bit.offsetHeight / bh) / 2, y0 = head.y - bit.offsetHeight / 2;
+      const ang = (i / kinds.length) * Math.PI * 2 + Math.random() * 0.5;
+      const v = 5 + Math.random() * 5, vx = Math.cos(ang) * v, vy = Math.sin(ang) * v - 6;
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 480);
+      const frames = [];
+      for (let f = 0; f <= 12; f++) {
+        const tt = f * 4;                       // 4 "ticks" a frame, gravity 0.55 a tick
+        frames.push({
+          transform: `translate(${Math.round(x0 + vx * tt)}px, ${Math.round(y0 + vy * tt + 0.275 * tt * tt)}px) rotate(${Math.round((spin * f) / 12)}deg)`,
+          opacity: f > 9 ? 1 - (f - 9) / 3 : 1,
+        });
+      }
+      bit.animate(frames, { duration: 1100 + Math.random() * 300, easing: 'linear', fill: 'forwards' });
+    });
+    // juice: red splats around the card that drip a little and fade
+    for (let i = 0; i < 9; i++) {
+      const j = document.createElement('i');
+      j.className = 'melon-juice';
+      const sz = (2 + Math.floor(Math.random() * 3)) * s;
+      const jx = a.x + a.w * (0.05 + Math.random() * 0.9), jy = a.y + a.h * (0.05 + Math.random() * 0.75);
+      j.style.cssText = `left:${Math.round(jx)}px;top:${Math.round(jy)}px;width:${sz}px;height:${sz}px;--s:${s}px`;
+      layer.append(j);
+      j.animate([
+        { transform: 'scale(0)', opacity: 1 },
+        { transform: 'scale(1)', opacity: 1, offset: 0.08 },
+        { transform: `translateY(${s * 3}px) scaleY(1.3)`, opacity: 0.9, offset: 0.7 },
+        { transform: `translateY(${s * 5}px) scaleY(1.4)`, opacity: 0 },
+      ], { duration: 1500, easing: 'steps(8)', fill: 'forwards', delay: i * 25 });
+    }
+    ava.animate([
+      { transform: 'translate(0, 0)' }, { transform: 'translate(-6px, 3px)' }, { transform: 'translate(5px, -4px)' },
+      { transform: 'translate(-3px, 2px)' }, { transform: 'translate(2px, -1px)' }, { transform: 'translate(0, 0)' },
+    ], { duration: 320, easing: 'steps(6)' });
+    at(700, melonSound.drip);
+  });
+  // ... and it grows back
+  at(T + DARK, scene);
+  at(T + BACK, () => {
+    regrow(true);
+    hop();
+    const c = centerOf(ava);
+    fx.burst(c.x, c.y, { n: 20, speed: 4, colors: ['#5ee6a8', '#5cc45a', '#e9fff4', '#F5E611'] });
+  });
+  at(T + BACK + 700, end);
+}
+
+/* ---- Samuel's card: a tap plays his flicker, and near the end of its
+   clear look the LEGO man comes apart: his head, torso and two hands break
+   off in random directions, and each turns into a spinning see-through blue
+   gear that drifts off and fades, while his photo comes back underneath. On
+   a layer over the page like the others. Not with reduced motion. ---- */
+const GEAR_AT = 2500;   // ms after the tap
+// the pieces, in his art's own pixels (a 40 x 40 frame): x, y, w, h
+const PIECES = [
+  { x: 11, y: 5, w: 23, h: 25 },    // head
+  { x: 9, y: 30, w: 21, h: 10 },    // torso
+  { x: 0, y: 29, w: 7, h: 11 },     // left hand
+  { x: 29, y: 28, w: 10, h: 12 },   // right hand
+];
+let gearsBusy = false;
+let gearURL = '';
+function gearSprite() {
+  if (gearURL) return gearURL;
+  const n = 20, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = x + 0.5 - n / 2, dy = y + 0.5 - n / 2, r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    const tooth = Math.cos(ang * 8) > 0.2;
+    const outer = tooth ? 9.6 : 7.4;
+    if (r > outer || r < 2.6) continue;
+    const rim = r > outer - 1.3 || r < 3.8 || (r > 5.2 && r < 6.2);
+    ctx.fillStyle = rim ? 'rgba(170, 220, 255, .95)' : 'rgba(60, 140, 255, .5)';
+    ctx.fillRect(x, y, 1, 1);
+  }
+  return (gearURL = c.toDataURL());
+}
+const gearSound = k => sfx.tone(900 + k * 180, 0.07, { type: 'triangle', vol: 0.03 });
+
+function gears(card) {
+  if (gearsBusy || reduced) return;
+  gearsBusy = true;
+  const ava = $('.mini-ava', card), art = ART[GEARS_FOR];
+  const at = (ms, fn) => setTimeout(fn, ms);
+  at(GEAR_AT, () => {
+    const layer = document.createElement('div');
+    layer.className = 'melon-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.height = document.documentElement.scrollHeight + 'px';
+    document.body.append(layer);
+    const a = spot(ava), u = a.w / 40;            // one of his art's pixels, on screen
+    // the frame showing now: the sheet is `frames` squares side by side
+    const icon = $('.mini-icon', ava);
+    const bx = icon ? parseFloat(getComputedStyle(icon).backgroundPositionX) || 0 : 0;
+    const frame = Math.min(art.frames - 1, Math.round((bx / 100) * (art.frames - 1)));
+    ava.classList.add('is-geared');
+    sfx.noise(0.14, { hp: 2200, vol: 0.05 });
+    buzz([14, 30, 14]);
+    PIECES.forEach((pc, k) => {
+      const w = pc.w * u, h = pc.h * u;
+      const tile = document.createElement('i');
+      tile.className = 'gear-tile';
+      tile.style.cssText = `left:${a.x + pc.x * u}px;top:${a.y + pc.y * u}px;width:${w}px;height:${h}px;` +
+        `background-image:url(${art.src});background-size:${a.w * art.frames}px ${a.h}px;background-position:${-(frame * a.w + pc.x * u)}px ${-pc.y * u}px`;
+      const g = document.createElement('i');
+      g.className = 'gear';
+      const gs = Math.max(w, h) * 1.15;            // the gear: about the piece's size, round
+      g.style.cssText = `width:${gs}px;height:${gs}px;left:${(w - gs) / 2}px;top:${(h - gs) / 2}px;background-image:url(${gearSprite()})`;
+      tile.append(g);
+      layer.append(tile);
+      // a random direction each, a little upward on the whole
+      const ang = Math.random() * Math.PI * 2, dist = a.w * (0.9 + Math.random() * 0.8);
+      const ex = Math.cos(ang) * dist, ey = Math.sin(ang) * dist * 0.8 - a.w * 0.3;
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (300 + Math.random() * 400);
+      const tilt = (Math.random() - 0.5) * 30;
+      tile.animate([
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${ex * 0.12}px, ${ey * 0.12}px) rotate(${tilt}deg)`, offset: 0.18 },
+        { transform: `translate(${ex * 0.16}px, ${ey * 0.16}px) rotate(${tilt}deg)`, offset: 0.3 },
+        { transform: `translate(${ex * 0.8}px, ${ey * 0.8}px) rotate(${spin}deg)`, opacity: 1, offset: 0.82 },
+        { transform: `translate(${ex}px, ${ey}px) rotate(${spin * 1.2}deg) scale(.8)`, opacity: 0 },
+      ], { duration: 2000 + Math.random() * 300, easing: 'steps(22)', fill: 'forwards', delay: k * 40 });
+      // the piece gives way to its gear as it comes loose
+      at(500 + k * 60, () => { tile.classList.add('is-gear'); gearSound(k); });
+    });
+    at(800, () => ava.classList.remove('is-geared'));
+    at(2700, () => { layer.remove(); gearsBusy = false; });
+  });
+}
+
 function initPick() {
   if ($('.has-aura')) sfx.load(AURA_SOUND);
   $('#crew-results').addEventListener('click', e => {
@@ -517,6 +851,7 @@ function initPick() {
     if (!el || e.target.closest('a')) return;
     if (el.hasAttribute('data-ufo')) { abduct(el); return; }
     if (el.hasAttribute('data-chomp')) { chomp(el); return; }
+    if (el.hasAttribute('data-melon')) { splat(el); return; }
     const at = centerOf($('.pc-ava, .mini-ava', el) || el);
     const aura = $('.has-aura', el);
     if (aura) {
@@ -529,6 +864,7 @@ function initPick() {
         aura.off = setTimeout(() => aura.classList.remove('zap'), 2400);
       } else {
         flicker(aura);
+        if (el.hasAttribute('data-gears')) gears(el);
         fx.burst(at.x, at.y, { n: 24, speed: 4.6, colors: ['#ff3da6', '#b78bff', '#ffd6f0', '#ffffff'] });
       }
       sfx.clip(AURA_SOUND, { vol: 0.5 });

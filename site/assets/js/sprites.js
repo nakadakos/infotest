@@ -9,6 +9,8 @@ const PAL = {
   g: '#5ee6a8', G: '#2fa675', e: '#e9fff4',                   // gem
   p: '#ff3da6', P: '#a3186b', v: '#b78bff', m: '#F5F2F7',
   q: '#2b1452', Q: '#40206e', n: '#5b3a8f',                   // an empty coin slot
+  x: '#1d6b34', z: '#5cc45a', a: '#dff7c4',                   // watermelon rind
+  u: '#6e6873', U: '#b9b3bd', j: '#050208',                   // eyes in the dark
 };
 
 const mirror = rows => rows.map(r => [...r].reverse().join(''));
@@ -359,6 +361,55 @@ const SPRITES = {
     '.........eeee.........',
   ],
 };
+/* Nathan's watermelon head (crew.js, splat): the whole melon, striped,
+   and the bits it flies apart into */
+SPRITES.melon = (() => {
+  const w = 16, h = 13, rows = [];
+  for (let j = 0; j < h; j++) {
+    let r = '';
+    for (let i = 0; i < w; i++) {
+      const dx = (i + 0.5 - w / 2) / (w / 2), dy = (j + 0.5 - h / 2) / (h / 2), d = dx * dx + dy * dy;
+      if (d > 1) r += '.';
+      else if (d > 0.8) r += 'x';
+      else if ((i === 4 || i === 5) && (j === 3 || j === 4)) r += 'a';      // the shine
+      else r += Math.floor((dx * (1 - 0.35 * dy * dy) + 1) * 4) % 2 ? 'x' : 'z';
+    }
+    rows.push(r);
+  }
+  return rows;
+})();
+SPRITES.melonSlice = [
+  '....r....',
+  '...rrr...',
+  '..rrkrr..',
+  '..rrrrr..',
+  '.rkrrrkr.',
+  '.rrrrrrr.',
+  'aaaaaaaaa',
+  'zzzzzzzzz',
+  '.xxxxxxx.',
+];
+SPRITES.melonChunk = [
+  '.rrrr.',
+  'rrkrrr',
+  'rrrrkr',
+  'aaaaaa',
+  'zzzzzz',
+  '.xxxx.',
+];
+// once it's gone: the card goes dark, and two eyes look around over a grin
+SPRITES.darkEyeC = ['.uuuuu.', 'uUUjUUu', '.uuuuu.'];
+SPRITES.darkEyeL = ['.uuuuu.', 'uUjUUUu', '.uuuuu.'];
+SPRITES.darkEyeR = ['.uuuuu.', 'uUUUjUu', '.uuuuu.'];
+SPRITES.darkGrin = [
+  'U..................U',
+  '.UWWWkWWWkWWWkWWWWU.',
+  '..UkkkkkkkkkkkkkkU..',
+  '...UWWWkWWWkWWWWU...',
+  '.....UUUUUUUUUU.....',
+];
+SPRITES.melonBit = ['rrr', 'rkr', 'rrr'];
+SPRITES.melonRind = ['azzza', 'zxxxz', '.xxx.'];
 SPRITES.cursorHot = SPRITES.cursor.map(r => r.replaceAll('W', 'y'));
 // a golden bug is worth five normal ones in Bug Smash
 SPRITES.goldA = recolor(SPRITES.bugA, { r: 'y', s: 'o', h: 'd', l: 'w' });

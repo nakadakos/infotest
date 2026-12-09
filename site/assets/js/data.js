@@ -49,7 +49,8 @@ export const SITE = {
   registration: {
     open: true,
     deadline: "10 December 2026, 11:59 PM IST",
-    /* Registration closes at this moment (IST). */
+    /* Registration closes at this moment (IST). A form can close earlier with
+       its own deadlineISO. Past it, its QR is hidden and its buttons are disabled. */
     deadlineISO: "2026-12-10T23:59:00+05:30",
     note: "Registration is free for every event except Hack Quest, Valorant, FIFA and BGMI. Paid spots are only held once the fee is paid, and receipts are collected at the registration counter.",
 
@@ -93,6 +94,7 @@ export const SITE = {
         name: "Hackathon",
         kind: "Hack Quest · 24 hours",
         deadline: "9 December 2026, 6:30 PM IST",
+        deadlineISO: "2026-12-09T18:30:00+05:30",
         icon: "bolt",
         color: "#5ee6a8",
         url: "https://docs.google.com/forms/d/e/1FAIpQLSdSFAbZenrhrq4Tdx6R59ZRHQA02NzC_wqRMFCZuB9up0b0Qw/viewform",
@@ -1395,6 +1397,9 @@ export const SITE = {
         email: "mca2025.2510.anosh@unigoa.ac.in",
         phone: "+91 87675 46905",
         photo: "assets/img/anosh.webp",
+        // an original pixel adventurer: sword glinting, headband tails fluttering
+        icon: "assets/img/anosh-aura.png",
+        iconFrames: 6,
       },
       {
         name: "Masoom Shaikh",
@@ -1402,6 +1407,11 @@ export const SITE = {
         email: "mscids2024.masoom@unigoa.ac.in",
         phone: "+91 87672 91710",
         photo: "assets/img/masoom.webp",
+        // pixel art of him that powers up into a warrior form and back:
+        // twelve frames played once across the flicker's clear look
+        icon: "assets/img/masoom-aura.png",
+        iconFrames: 12,
+        iconStory: true,
       },
       {
         name: "Chandrakant Tamoskar",
@@ -1461,8 +1471,8 @@ export const SITE = {
       {
         name: "Marketing Heads",
         members: [
-          "Saniya Bhartu (Event marketing)",
-          "Sania Redkar (Sponsor marketing)",
+          "Saniya Bhartu (Marketing head)",
+          "Vishwam Dicholkar (Marketing co-head)",
         ],
       },
       { name: "Volunteer Heads", members: ["Sudipam Naik", "Srinidhi Sawant"] },
@@ -1475,9 +1485,8 @@ export const SITE = {
           "Harshada Gaonkar",
           "Sakshi Gaonkar",
           "Pranjali Marshelkar",
-          "Vishwam Dicholkar",
           "Yash Vengurlekar",
-          "Agraj Ekawade",
+          "Abhinav RK",
         ],
       },
       {

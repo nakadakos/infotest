@@ -273,6 +273,14 @@ function initPoints() {
    STAGE 02: EVENTS (character-select screen)
    ========================================================================== */
 let openEvent = null;
+/* a form is closed once its deadline (or the overall one) has passed */
+function formClosed(f) {
+  const R = SITE.registration;
+  if (!R.open) return true;
+  const at = Date.parse(f?.deadlineISO || R.deadlineISO);
+  return Number.isFinite(at) && Date.now() >= at;
+}
+
 function initEvents() {
   const grid = $('#ev-grid'), screen = $('#ev-screen'), section = $('#events');
   const n = SITE.events.length;
@@ -343,12 +351,14 @@ function initEvents() {
 
         <div class="ss-actions">
           <button class="ss-nav" type="button" data-nav="-1" aria-label="Previous event">${icon('back')}</button>
-          ${form && form.url
+          ${form && formClosed(form)
+        ? `<button class="btn" type="button" disabled>Registration closed</button>`
+        : form && form.url
         ? `<a class="btn" href="${esc(form.url)}" target="_blank" rel="noopener" data-join="${esc(e.id)}">Register${icon('link')}</a>`
         : `<a class="btn" href="#register" data-join="${esc(e.id)}">How to register</a>`}
           <button class="ss-nav" type="button" data-nav="1" aria-label="Next event">${icon('arrow')}</button>
         </div>
-        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · closes ${esc(form.deadline || SITE.registration.deadline)}</p>` : ''}
+        ${form ? `<p class="ss-form-note">Covered by the <b>${esc(form.name)}</b> form · ${formClosed(form) ? 'closed' : 'closes'} ${esc(form.deadline || SITE.registration.deadline)}</p>` : ''}
       </div>
     </div>`;
   };
@@ -672,23 +682,28 @@ function initRegisterHub() {
   const counts = {};
   for (const e of SITE.events) counts[e.form] = (counts[e.form] || 0) + 1;
 
-  if (!R.open) {
-    hub.innerHTML = `
+  const render = again => {
+    if (R.forms.every(formClosed)) {
+      hub.innerHTML = `
       <div class="reg-closed frame" data-rv>
         <p class="rc-kicker">Game over</p>
         <h3 class="rc-title">Registrations closed</h3>
         <p class="rc-copy">Sign-ups shut on ${esc(R.deadline)}. If you already registered, watch your event's WhatsApp group for everything else.</p>
         <a class="btn btn-ghost" href="${esc(SITE.socials.instagram)}" target="_blank" rel="noopener">Follow for next year</a>
       </div>`;
-    return;
-  }
-
-  hub.innerHTML = `
+      // the page's own register buttons now just lead to this notice
+      $$('a.btn[href="#register"]').forEach(a => {
+        a.classList.add('is-closed');
+        a.lastChild.textContent = 'Registrations closed';
+      });
+    } else {
+      hub.innerHTML = `
     <div class="reg-forms">
       ${R.forms.map((f, i) => {
-    const live = !!f.url;
-    return `
-        <article class="rf frame" data-form="${esc(f.id)}" data-rv style="--c:${f.color};--rv-i:${i}">
+        const shut = formClosed(f);
+        const live = !!f.url && !shut;
+        return `
+        <article class="rf frame${shut ? ' is-shut' : ''}" data-form="${esc(f.id)}" data-rv style="--c:${f.color};--rv-i:${i}">
           <div class="rf-top"><span>Form ${pad(i + 1)}</span><span>${counts[f.id] || 0} event${counts[f.id] === 1 ? '' : 's'}</span></div>
           <div class="rf-body">
             <div class="rf-head">
@@ -704,22 +719,31 @@ function initRegisterHub() {
             <div class="rf-go">
               <div class="rf-qr">
                 ${live
-        ? `<img src="${esc(f.qr)}" alt="QR code for the ${esc(f.name)} registration form" width="150" height="150" loading="lazy">`
-        : `<span class="rf-qr-wait">${icon('qr')}<b>QR pending</b></span>`}
-                <small>${live ? 'Scan to open' : 'Link coming soon'}</small>
+          ? `<img src="${esc(f.qr)}" alt="QR code for the ${esc(f.name)} registration form" width="150" height="150" loading="lazy">`
+          : `<span class="rf-qr-wait">${icon('qr')}<b>${shut ? 'Closed' : 'QR pending'}</b></span>`}
+                <small>${shut ? 'Registration closed' : live ? 'Scan to open' : 'Link coming soon'}</small>
               </div>
               <div class="rf-cta">
                 ${live
-        ? `<a class="btn btn-start" href="${esc(f.url)}" target="_blank" rel="noopener" data-reg="${esc(f.id)}"><span class="btn-arrow" aria-hidden="true"></span>Open form</a>`
-        : `<button class="btn btn-start" type="button" disabled><span class="btn-arrow" aria-hidden="true"></span>Opening soon</button>`}
-                <p class="rf-deadline">Closes <b>${esc(f.deadline || R.deadline)}</b></p>
+          ? `<a class="btn btn-start" href="${esc(f.url)}" target="_blank" rel="noopener" data-reg="${esc(f.id)}"><span class="btn-arrow" aria-hidden="true"></span>Open form</a>`
+          : `<button class="btn btn-start" type="button" disabled><span class="btn-arrow" aria-hidden="true"></span>${shut ? 'Closed' : 'Opening soon'}</button>`}
+                <p class="rf-deadline">${shut ? 'Closed' : 'Closes'} <b>${esc(f.deadline || R.deadline)}</b></p>
               </div>
             </div>
           </div>
         </article>`;
-  }).join('')}
+      }).join('')}
     </div>
     <p class="reg-note" id="reg-note">${esc(R.note)}</p>`;
+      // wake up when the next form closes, if the page is still open then
+      const next = Math.min(...R.forms.filter(f => !formClosed(f)).map(f => Date.parse(f.deadlineISO || R.deadlineISO)));
+      const ms = next - Date.now() + 1000;
+      if (Number.isFinite(ms) && ms < 2 ** 31 - 1) setTimeout(() => render(true), ms);
+    }
+    // a re-render after the page has loaded shows straight away
+    if (again) $$('[data-rv]', hub).forEach(el => el.classList.add('in'));
+  };
+  render(false);
 
   hub.addEventListener('click', e => {
     const go = e.target.closest('[data-reg]');

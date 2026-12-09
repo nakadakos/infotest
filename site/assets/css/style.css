@@ -885,6 +885,11 @@ html.is-live .hero-inner { animation: shake .34s steps(5) .62s; }
 .rf-qr-wait b { font: 400 7px/1 var(--px); text-transform: uppercase; color: var(--dim); }
 .rf-cta { flex: 1 1 200px; display: grid; justify-items: start; gap: 12px; }
 .rf-cta .btn[disabled] { opacity: .5; cursor: not-allowed; }
+/* a form past its deadline: no QR, the card dimmed */
+.rf.is-shut .rf-blurb, .rf.is-shut .rf-steps, .rf.is-shut .rf-head { opacity: .55; }
+.rf.is-shut .rf-qr-wait b { color: var(--magenta); }
+/* the page's register buttons once every form has closed */
+.btn.is-closed { filter: grayscale(.6) brightness(.8); }
 .rf-deadline { font-size: 13.5px; line-height: 1.5; color: var(--mute); }
 .rf-deadline b { color: var(--orange); font-weight: 600; }
 .rf.flash { animation: flash-card 1.1s steps(6) 2; }

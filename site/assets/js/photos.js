@@ -995,8 +995,12 @@ export const GALLERY = {
    The ?v= on each link changes whenever the photo does, so caches never hold back a new one. */
 export const CREW_PHOTOS = {
   "aakanksha-sawant": {
-    "src": "assets/img/crew/aakanksha-sawant.webp?v=8a4f4aef",
-    "cut": false
+    "src": "assets/img/crew/aakanksha-sawant.webp?v=a68605e1",
+    "cut": true
+  },
+  "abhinav-rk": {
+    "src": "assets/img/crew/abhinav-rk.webp?v=b12fce0d",
+    "cut": true
   },
   "abrar-shaikh": {
     "src": "assets/img/crew/abrar-shaikh.webp?v=b68ad2f2",
@@ -1019,12 +1023,12 @@ export const CREW_PHOTOS = {
     "cut": true
   },
   "harshada-gaonkar": {
-    "src": "assets/img/crew/harshada-gaonkar.webp?v=bc0fbc16",
-    "cut": false
+    "src": "assets/img/crew/harshada-gaonkar.webp?v=91df54e9",
+    "cut": true
   },
   "james-lobo": {
-    "src": "assets/img/crew/james-lobo.webp?v=e65c514d",
-    "cut": false
+    "src": "assets/img/crew/james-lobo.webp?v=3fac8ba9",
+    "cut": true
   },
   "nathan-ave-pereira": {
     "src": "assets/img/crew/nathan-ave-pereira.webp?v=cb59c5e8",
@@ -1054,6 +1058,10 @@ export const CREW_PHOTOS = {
     "src": "assets/img/crew/saini-haldankar.webp?v=bef1d595",
     "cut": true
   },
+  "sakshi-gaonkar": {
+    "src": "assets/img/crew/sakshi-gaonkar.webp?v=7472ade0",
+    "cut": true
+  },
   "samaan-sayed": {
     "src": "assets/img/crew/samaan-sayed.webp?v=018a7b2e",
     "cut": true
@@ -1068,6 +1076,10 @@ export const CREW_PHOTOS = {
   },
   "saniya-bhartu": {
     "src": "assets/img/crew/saniya-bhartu.webp?v=ab6c90f6",
+    "cut": true
+  },
+  "saniya-sawal": {
+    "src": "assets/img/crew/saniya-sawal.webp?v=493068cb",
     "cut": true
   },
   "shreyash-vaigankar": {
@@ -1087,8 +1099,12 @@ export const CREW_PHOTOS = {
     "cut": true
   },
   "vedang-phadte": {
-    "src": "assets/img/crew/vedang-phadte.webp?v=a612f11c",
-    "cut": false
+    "src": "assets/img/crew/vedang-phadte.webp?v=dd7e8303",
+    "cut": true
+  },
+  "vishwam-dicholkar": {
+    "src": "assets/img/crew/vishwam-dicholkar.webp?v=ea6c5070",
+    "cut": true
   },
   "yash-vengurlekar": {
     "src": "assets/img/crew/yash-vengurlekar.webp?v=539813d2",
