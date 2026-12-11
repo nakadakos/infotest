@@ -214,6 +214,8 @@
   /* own art doesn't bob: the glitch keeps its beat, the frames their speed */
   .pc:hover .is-screen .pc-icon.is-own, .mini:hover .is-screen .mini-icon.is-own { animation-duration: 12s; }
   .pc:hover .is-screen .pc-icon.is-own.is-anim, .mini:hover .is-screen .mini-icon.is-own.is-anim { animation-duration: 12s, .6s; }
+  /* ...and a story aura (Masoom's, Vishwam's apple) keeps its slow pass, or a click would rush it */
+  .pc:hover .is-screen.has-aura .pc-icon.is-own.is-story, .mini:hover .is-screen.has-aura .mini-icon.is-own.is-story { animation-duration: 12s, 2.4s; }
 }
 /* tapping a card: a flash and a hop */
 .picked .pc-ava, .picked .mini-ava { animation: picked .42s steps(4); }

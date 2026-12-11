@@ -218,26 +218,6 @@ em, i { font-style: normal; }
   display: flex; flex-direction: column; justify-content: center;
   padding: calc(var(--hud-h) + 40px) 0 26px;
 }
-.sched-banner {
-  position: absolute; inset: calc(var(--hud-h) + 3px) 0 auto 0; z-index: 5;
-  display: block; overflow: hidden; text-decoration: none;
-  background: rgba(12, 2, 32, .88); color: var(--yellow);
-  border-bottom: 2px solid rgba(245, 230, 17, .45);
-  transition: background-color .15s, color .15s;
-}
-.sched-banner:hover { background: var(--yellow); color: var(--ink); }
-.sched-banner-track {
-  display: flex; width: max-content; padding: 7px 0 6px;
-  font: 400 8px/1 var(--px); text-transform: uppercase; white-space: nowrap;
-  animation: marquee 28s linear infinite;
-}
-.sched-banner:hover .sched-banner-track { animation-play-state: paused; }
-.sched-banner-track span { display: inline-flex; align-items: center; }
-.sched-banner-track span::after {
-  content: ""; width: 8px; height: 8px; margin: 0 16px;
-  background: currentColor;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .hero-fade { position: absolute; inset: auto 0 0 0; height: 110px; z-index: -1; background: linear-gradient(180deg, rgba(23, 6, 48, 0), var(--bg)); }
 .hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 3vw; transition: transform .3s ease-out; }
@@ -300,6 +280,9 @@ em, i { font-style: normal; }
 .cd { margin-top: clamp(12px, 2.4svh, 28px); }
 .cd-label { font: 400 7px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 10px; }
 .cd-label span::before { content: ""; display: inline-block; width: 6px; height: 8px; margin-right: 8px; background: var(--yellow); clip-path: var(--px-arrow); animation: blink 1s steps(2, jump-none) infinite; }
+/* after the countdown: one big line that follows the fest (Day 1 is live, ...) */
+.cd-status { font: 400 clamp(15px, 4.4vw, 24px)/1.3 var(--px); color: var(--yellow); text-shadow: 2px 2px 0 #7a3d00; text-transform: uppercase; letter-spacing: .04em; }
+.cd-status[hidden], .cd-row[hidden] { display: none; }
 .cd-row { display: flex; justify-content: center; align-items: flex-start; gap: 7px; }
 .cd-tile {
   min-width: 60px; padding: 10px 6px 8px; margin: 2px;
@@ -1462,7 +1445,6 @@ a.hud-coins:hover { filter: drop-shadow(0 0 6px rgba(245, 230, 17, .75)); }
   }
   .hud-cta .btn-arrow { width: 8px; height: 10px; }
 
-  .sched-banner-track { font-size: 9px; padding: 8px 0 7px; }
   .hero { min-height: 100svh; padding-bottom: 60px; }
   .hero-trophy { display: none; }
   .hero-kicker { font-size: 9px; margin-bottom: 14px; }
@@ -1606,7 +1588,7 @@ a.hud-coins:hover { filter: drop-shadow(0 0 6px rgba(245, 230, 17, .75)); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .js [data-rv] { opacity: 1; transform: none; }
-  .ticker-track, .sched-banner-track { animation: none !important; }
+  .ticker-track { animation: none !important; }
   /* the loading bar would otherwise freeze off-screen and read as empty */
   .soon-bar i { width: 100%; transform: none; }
   .spark, .wm-shine { display: none; }

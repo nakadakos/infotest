@@ -86,9 +86,6 @@
 
     <!-- ============================ HERO ============================ -->
     <section class="hero" id="top" data-stage="00" data-name="Title screen">
-      <a class="sched-banner" href="#schedule" aria-label="Schedule is live, view stage map">
-        <span class="sched-banner-track" id="sched-ticker"><span>Schedule is live · Click to view stage map</span></span>
-      </a>
       <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-fade" aria-hidden="true"></div>
 
@@ -136,6 +133,7 @@
 
         <div class="cd" id="countdown" role="timer" aria-label="Countdown to InfoFest 2026">
           <p class="cd-label"><span id="cd-label">Game starts in</span></p>
+          <p class="cd-status" id="cd-status" hidden></p>
           <div class="cd-row">
             <div class="cd-tile"><b data-cd="d">00</b><span>Days</span></div>
             <i class="cd-sep" aria-hidden="true"></i>

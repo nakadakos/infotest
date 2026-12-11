@@ -156,13 +156,31 @@ function initCountdown() {
   const target = new Date(SITE.start).getTime();
   const els = Object.fromEntries($$('[data-cd]').map(el => [el.dataset.cd, el]));
   const last = {};
-  let timer = 0;
+  let timer = 0, slow = false;
+  // once the fest starts, the tiles give way to a status line that follows it
+  const ends = (SITE.dayEnds || []).map(t => new Date(t).getTime());
+  const day2 = target + 864e5;
+  const status = now => {
+    if (now < ends[0]) return ['Game on!', 'Day 1 is live'];
+    if (now < day2) return ['Day 1 cleared', 'Day 2 starts 9 AM'];
+    if (now < ends[1]) return ['Final level', 'Day 2 is live'];
+    return ['Game over', "That's a wrap"];
+  };
+  let shown = '';
   const tick = () => {
-    const diff = target - Date.now();
+    const now = Date.now(), diff = target - now;
     if (!(diff > 0)) {
-      $('#cd-label').textContent = 'Game on!';
-      for (const k in els) els[k].textContent = '00';
-      clearInterval(timer);
+      const [label, line] = ends.length ? status(now) : ['Game on!', ''];
+      if (label + line !== shown) {
+        shown = label + line;
+        $('#cd-label').textContent = label;
+        const st = $('#cd-status'), row = $('#countdown .cd-row');
+        if (line && st) { st.textContent = line; st.hidden = false; if (row) row.hidden = true; }
+        else for (const k in els) els[k].textContent = '00';
+      }
+      // the status only changes at a day boundary; check once a minute
+      if (timer && !slow) { clearInterval(timer); slow = true; timer = setInterval(tick, 60000); }
+      if (now >= ends[ends.length - 1]) clearInterval(timer);
       return;
     }
     const s = Math.floor(diff / 1000);
@@ -188,8 +206,6 @@ function initTickers() {
   };
   fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Register now']);
   fill($('#ticker2'), ['Insert coin', 'Player 1 ready?', ...SITE.events.map(e => e.name), 'High score awaits', SITE.dateLabel]);
-  const schedTicker = $('#sched-ticker');
-  if (schedTicker) fill(schedTicker, Array(4).fill('Schedule is live · View stage map'));
 }
 
 /* ==========================================================================
@@ -470,8 +486,6 @@ function initSchedule() {
   const ready = Boolean(SITE.showSchedule && SITE.schedule.length);
   const dl = $('#schedule .sched-dl');
   if (dl) dl.hidden = !ready;
-  const banner = $('.sched-banner');
-  if (banner) banner.hidden = !ready;
   if (!ready) {
     const day = n => new Date(new Date(SITE.start).getTime() + n * 864e5)
       .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });

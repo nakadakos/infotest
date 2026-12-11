@@ -61,12 +61,16 @@ const ART = {
   'rupali-arlekar': { src: 'assets/img/rupali-aura.png?v=tux', frames: 6 },  // a tuxedo cat, blinking
   'sudipam-naik': { src: 'assets/img/sudipam-aura.png?v=red', frames: 6 },        // a hand tipping a hat brim over the eyes, a huge grin, red tee
   'yash-vengurlekar': { src: 'assets/img/yash-aura.png', frames: 6 },       // a hooded cyber-samurai, LED-teeth half-mask lighting up, katana hilt, neon city
+  'vishwam-dicholkar': { src: 'assets/img/vishwam-aura.png?v=apple3', frames: 6, story: true },  // an apple, bitten on the right by someone you can't see, one bite every 0.4 s
+  'saniya-bhartu': { src: 'assets/img/saniya-aura.png?v=viewfinder', frames: 6 },   // her own photo through a camera viewfinder: focus locks, click + flash, the shot flies off as a print
+  'vedang-phadte': { src: 'assets/img/vedang-aura.png?v=combo', frames: 6 },   // a taekwondo fighter in a white dobok, facing left (away from Aakanksha's card): guard, chamber, high kick, re-chamber, punch, guard
+  'srinidhi-sawant': { src: 'assets/img/srinidhi-aura.png', frames: 6 },   // her handmade paper flowers: a kraft-wrapped bouquet, blooming one flower at a time
+  'saniya-sawal': { src: 'assets/img/saniya-sawal-aura.png', frames: 6 },  // finance: rupee notes and a coin stack, coins dropping in, cha-ching
   // a happy chick with a three-spiked star head, hatching out of an arcade-patterned egg
   'aakanksha-sawant': { src: 'assets/img/aakanksha-aura.png?v=spikes', frames: 6 },
-  // Nathan's card glitches to the dark face his watermelon leaves behind (splat, below),
-  // with a red pixel apple by its grin: his Death Note (Light Yagami) reference
+  // Nathan's card glitches to the dark face his watermelon leaves behind (splat, below)
   // (glitch: it glitches in like everyone's sprite, its eyes looking around, rather than flickering like an aura)
-  'nathan-ave-pereira': { src: 'assets/img/nathan-dark.png?v=apple', frames: 6, glitch: true },
+  'nathan-ave-pereira': { src: 'assets/img/nathan-dark.png?v=noapple', frames: 6, glitch: true },
 };
 /* ... and at the end of his flicker on a tap, his blocks come apart and
    turn into spinning see-through blue gears (gears(), below) */
@@ -118,7 +122,7 @@ function parties(committee) {
             const f = face(name, null, c, 'mini', art);
             // the marks for the UFO and the chomper (abduct, chomp, below): both need a photo to take
             const egg = !f.pic ? '' : slug(name) === UFO_FOR ? ' data-ufo' : slug(name) === CHOMP_FOR ? ' data-chomp' : slug(name) === MELON_FOR ? ' data-melon' : '';
-            const gear = slug(name) === GEARS_FOR ? ' data-gears' : slug(name) === CHEEP_FOR ? ' data-cheep' : '';
+            const gear = slug(name) === GEARS_FOR ? ' data-gears' : slug(name) === CHEEP_FOR ? ' data-cheep' : slug(name) === CRUNCH_FOR ? ' data-crunch' : '';
             return `
             <li class="mini" data-q="${searchable(name, extra, g.name)}" style="--d:${beat(name)}ms"${egg}${gear}>
               <div class="mini-ava${f.pic ? ' is-screen' : ''}${art?.frames > 1 && !art.glitch ? ' has-aura' : ''}">${f.html}${smoke(name, f.pic)}</div>
@@ -223,7 +227,15 @@ const peep = (f, delay, vol) => {
   sfx.tone(f, 0.13, { type: 'sine', to: f * 1.45, vol, hold: true, delay });
   sfx.tone(f / 2, 0.13, { type: 'triangle', to: f * 0.72, vol: vol * 0.45, hold: true, delay });
 };
-const cheep = () => { peep(1500, 0, 0.13); peep(1700, 0.18, 0.11); };
+const cheep = () => { peep(1500, 0, 0.28); peep(1700, 0.18, 0.24); };
+/* Vishwam's apple gets crunched instead: one bite sound per bite in the art
+   (frames 1 to 4 of 6, 0.4 s apart, see the story timing below) */
+const CRUNCH_FOR = 'vishwam-dicholkar';
+const crunch = delay => {
+  sfx.noise(0.07, { hp: 1600, vol: 0.09, delay });                       // the snap of the skin
+  sfx.tone(240, 0.07, { type: 'triangle', to: 110, vol: 0.12, delay });  // the thunk of the teeth
+  sfx.noise(0.05, { hp: 3200, vol: 0.05, delay: delay + 0.05 });         // crumbs
+};
 const FLICKER = ['photo-flicker', 'icon-flicker', 'static-flicker'];
 
 /* An aura (Sanket sir's, Chandrakant's, Samuel's) flickers in 64% of the
@@ -237,11 +249,18 @@ const AURA_AT = 0.64;
    .is-story). STORY_FROM is that line-up as a delay; flicker() keeps the
    frames in step with the flicker when a tap jumps it. */
 const STORY_MS = 2400, STORY_FROM = -1560;
+/* a tap lines the story up to start this long after it (flicker(), below) */
+const STORY_LEAD = STORY_MS - ((AURA_AT * 12000 - STORY_FROM) % STORY_MS);
+const crunches = () => { for (let k = 1; k <= 4; k++) crunch((STORY_LEAD + k * STORY_MS / 6) / 1000); };
 function flicker(ava) {
   for (const a of ava.getAnimations({ subtree: true })) {
     if (a.animationName === 'art-frames' && a.effect.target.classList.contains('is-story')) {
       const { delay } = a.effect.getTiming();
-      a.currentTime = delay + ((AURA_AT * 12000 - STORY_FROM) % STORY_MS);
+      // whole passes later is the same frame; a negative time would leave it
+      // "not started yet", stuck on frame 0
+      let t = delay + ((AURA_AT * 12000 - STORY_FROM) % STORY_MS);
+      while (t < 0) t += STORY_MS;
+      a.currentTime = t;
       continue;
     }
     if (!FLICKER.includes(a.animationName)) continue;
@@ -878,6 +897,7 @@ function initPick() {
         fx.burst(at.x, at.y, { n: 24, speed: 4.6, colors: ['#ff3da6', '#b78bff', '#ffd6f0', '#ffffff'] });
       }
       if (el.hasAttribute('data-cheep')) cheep();
+      else if (el.hasAttribute('data-crunch')) crunches();
       else sfx.clip(AURA_SOUND, { vol: 0.5 });
       buzz(24);
       if (!once('crew:aura', 500, { x: at.x, y: at.y - 30 }, '+500 AURA')) pop(at.x, at.y - 30, '+AURA', '#ff3da6');

@@ -30,6 +30,9 @@ export const SITE = {
 
   /* Day 1 opens 11 December 2026. Drives the countdown. */
   start: "2026-12-11T09:00:00+05:30",
+  /* Each day's games run until about this time (IST); after Day 2's, the
+     countdown spot says the fest is a wrap. */
+  dayEnds: ["2026-12-11T18:00:00+05:30", "2026-12-12T18:00:00+05:30"],
   dateLabel: "11\u201312 DEC 2026",
 
   /* Official schedule from schedule.pdf */
@@ -52,7 +55,7 @@ export const SITE = {
     /* Registration closes at this moment (IST). A form can close earlier with
        its own deadlineISO. Past it, its QR is hidden and its buttons are disabled.
        An event can stay open later than the rest of its form with its own
-       deadline and deadlineISO (FIFA does); the form stays open until then. */
+       deadline and deadlineISO (FIFA and Valorant do); the form stays open until then. */
     deadlineISO: "2026-12-10T23:59:00+05:30",
     note: "Registration is free for every event except Hack Quest, Valorant, FIFA and BGMI. Paid spots are only held once the fee is paid, and receipts are collected at the registration counter.",
 
@@ -832,6 +835,9 @@ export const SITE = {
       kind: "5v5 Tournament",
       category: "gaming",
       form: "gaming",
+      /* Valorant registration was extended to match FIFA's */
+      deadline: "11 December 2026, 11:59 PM IST",
+      deadlineISO: "2026-12-11T23:59:00+05:30",
       rarity: "",
       blurb:
         "Five players and two days of knockout Valorant. Sixteen teams fight through matches on Day 1 and Day 2 until only two squads remain for the grand finale. Bring your own headset and splitter and lock in your agents.",
@@ -847,7 +853,7 @@ export const SITE = {
       rules: [
         "Open to all with a valid college or government photo ID. Cross-college teams are welcome, and a player can only be on one team.",
         "Maximum 16 teams of 5 players plus 1 substitute. Teams beyond the first 16 go on a waitlist and take the place of any team that drops out. Waitlisted teams only pay if they move into the main pool.",
-        "Register by 10 December, 11:59 PM and pay the fee before the deadline. The fee is non-refundable even if a team withdraws at the last minute.",
+        "Register by 11 December, 11:59 PM and pay the fee before the deadline. The fee is non-refundable even if a team withdraws at the last minute.",
         "Rosters lock after the deadline. Substitutions are allowed only between matches or with coordinator approval.",
         "Report by 10:30 AM on both days and be at your PC 10 minutes before your match. Teams more than 5 minutes late may forfeit.",
         "PCs are provided. Bring your own mouse, keyboard, headset and headset splitter  peripherals are only provided if truly necessary.",
@@ -880,7 +886,7 @@ export const SITE = {
       kind: "1v1 on PS5",
       category: "gaming",
       form: "gaming",
-      /* FIFA plays on Day 2, so it stays open a day after Valorant and BGMI */
+      /* FIFA plays on Day 2, so it stays open a day after BGMI */
       deadline: "11 December 2026, 11:59 PM IST",
       deadlineISO: "2026-12-11T23:59:00+05:30",
       rarity: "",
@@ -962,7 +968,7 @@ export const SITE = {
       title: "Teams and caps",
       items: [
         "For every event except the ones below, only one team of up to 20 participants is allowed per college.",
-        "FIFA: maximum 32 solo participants. Valorant: maximum 16 teams of 5 players plus 1 substitute.",
+        "FIFA: maximum 32 solo participants, plus 4 on the waiting list. Valorant: maximum 16 teams of 5 players plus 1 substitute.",
         "If rescheduling makes two of your events clash, you must choose one.",
         "Points earned in Hack Quest and the Open Gaming events do not count toward your college's overall tally.",
       ],
@@ -1531,7 +1537,7 @@ export const SITE = {
     },
     {
       q: "How do I register?",
-      a: "Three forms. Everything except Hack Quest and gaming goes through the Main Events form, which your college team leader fills in once for the whole college. Hack Quest has its own Hackathon form, filled in by the team leader. Valorant, FIFA and BGMI go through the Open Gaming form, one submission per tournament. Main Events and Open Gaming close on 10 December 2026, 11:59 PM, except FIFA, which stays open until 11 December 2026, 11:59 PM. Hackathon closes on 9 December 2026, 6:30 PM.",
+      a: "Three forms. Everything except Hack Quest and gaming goes through the Main Events form, which your college team leader fills in once for the whole college. Hack Quest has its own Hackathon form, filled in by the team leader. Valorant, FIFA and BGMI go through the Open Gaming form, one submission per tournament. Main Events and Open Gaming close on 10 December 2026, 11:59 PM, except Valorant and FIFA, which stay open until 11 December 2026, 11:59 PM. Hackathon closes on 9 December 2026, 6:30 PM.",
     },
     {
       q: "Is there an entry fee?",
@@ -1547,7 +1553,7 @@ export const SITE = {
     },
     {
       q: "How many people can my college send?",
-      a: "One team of up to 20 participants per college for most events. FIFA takes a maximum of 32 solo players and Valorant a maximum of 16 teams of 5 plus a substitute.",
+      a: "One team of up to 20 participants per college for most events. FIFA takes a maximum of 32 solo players, plus 4 on the waiting list, and Valorant a maximum of 16 teams of 5 plus a substitute.",
     },
     {
       q: "What should I bring?",
