@@ -78,7 +78,7 @@
           <path d="M4 9h4l5-4v14l-5-4H4z M17 9.5l5 5 M22 9.5l-5 5" />
         </svg>
       </button>
-      <a class="btn btn-sm hud-cta" href="#register"><span class="btn-arrow" aria-hidden="true"></span>Register</a>
+      <a class="btn btn-sm hud-cta" href="#winners"><span class="btn-arrow" aria-hidden="true"></span>Winners</a>
     </div>
   </header>
 
@@ -127,7 +127,7 @@
         <p class="hero-sub">11 &amp; 12 December · Goa University</p>
 
         <div class="hero-cta">
-          <a class="btn btn-start" href="#register"><span class="btn-arrow" aria-hidden="true"></span>Register now</a>
+          <a class="btn btn-start" href="#winners"><span class="btn-arrow" aria-hidden="true"></span>See the winners</a>
           <a class="btn btn-ghost" href="#events">Select game</a>
         </div>
 
@@ -153,6 +153,22 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track" id="ticker"></div>
     </div>
+
+    <!-- ============================ WINNERS ============================ -->
+    <!-- filled from SITE.results in data.js -->
+    <section class="stage winners" id="winners" data-stage="01" data-name="Winners">
+      <span class="stage-num" aria-hidden="true">01</span>
+      <div class="wrap">
+        <header class="stage-head" data-rv>
+          <p class="stage-tag">High scores</p>
+          <h2 class="px-title"><span data-text="Winners">Winners</span></h2>
+          <p class="stage-sub" id="win-sub"></p>
+        </header>
+        <div class="podiums" id="podiums"></div>
+        <div class="boards" id="boards"></div>
+        <p class="win-secrets" id="win-secrets"></p>
+      </div>
+    </section>
 
     <!-- ============================ ABOUT ============================ -->
     <section class="stage about" id="about" data-stage="01" data-name="How to play">
@@ -408,7 +424,7 @@
       <p class="over-title" aria-hidden="true"><span data-text="Game over?">Game over?</span></p>
       <p class="over-continue">Continue? <b id="continue-n">9</b></p>
       <div class="over-cta">
-        <a class="btn btn-start" href="#register"><span class="btn-arrow" aria-hidden="true"></span>Yes; register</a>
+        <a class="btn btn-start" href="#winners"><span class="btn-arrow" aria-hidden="true"></span>See the winners</a>
         <a class="btn btn-ghost" href="#top">Back to top</a>
       </div>
 
@@ -455,7 +471,7 @@
           </svg></span></span>
       <em>Schedule</em>
     </a>
-    <a class="deck-start" href="#register"><span>Start</span></a>
+    <a class="deck-start" href="#winners"><span>Winners</span></a>
     <a class="deck-btn" href="crew" style="--c:#F5A80C">
       <span class="pxbtn"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
             <path

@@ -414,6 +414,22 @@ SPRITES.cursorHot = SPRITES.cursor.map(r => r.replaceAll('W', 'y'));
 // a golden bug is worth five normal ones in Bug Smash
 SPRITES.goldA = recolor(SPRITES.bugA, { r: 'y', s: 'o', h: 'd', l: 'w' });
 SPRITES.goldB = recolor(SPRITES.bugB, { r: 'y', s: 'o', h: 'd', l: 'w' });
+// the Winners podiums: second and third place, and FIFA's ball (winner-eggs.js)
+SPRITES.trophySilver = recolor(SPRITES.trophy, { o: 'n', y: 'U', w: 'W', d: 'u' });
+SPRITES.trophyBronze = recolor(SPRITES.trophy, { o: 's', y: 'd', w: 'y', d: 'o' });
+SPRITES.ball = [
+  '...kkkkk...',
+  '.kkWWWWWkk.',
+  '.kWWWkWWWk.',
+  'kWWWkkkWWWk',
+  'kkWkkkkkWkk',
+  'kkWWkkkWWkk',
+  'kWWWkWkWWWk',
+  'kWWWWWWWWWk',
+  '.kkkWWWkkk.',
+  '.kkkkWkkkk.',
+  '...kkkkk...',
+];
 // a coin still to find: the coin drawn in shadow, for the coin log
 SPRITES.coinGhost = recolor(SPRITES.coin0, { o: 'n', y: 'q', w: 'Q', d: 'Q' });
 

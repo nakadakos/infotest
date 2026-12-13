@@ -281,7 +281,7 @@ function victory() {
   setTimeout(() => award(1000, { x: innerWidth / 2, y: innerHeight * 0.24 }, '+1000 PERFECT'), 2100);
 }
 
-function fireworks() {
+export function fireworks() {
   if (reduced) return;
   const sets = [
     ['#F5E611', '#fff7a8', '#F5A80C'],

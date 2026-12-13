@@ -9,10 +9,11 @@ import {
   store, fx, COINS, GAMES, state, award, once, setFlag, watch, toast, initStages, initCore,
   onStarPower, photoOf, galleryYears, slug,
 } from './core.js';
-import { avatarURL } from './sprites.js';
+import { avatarURL, spriteURL } from './sprites.js';
 import { HeroScene } from './hero.js';
 import { attract } from './attract.js';
 import { initThemeCast } from './theme-cast.js';
+import { initWinnerEggs, eggFor } from './winner-eggs.js';
 
 const eventById = Object.fromEntries(SITE.events.map(e => [e.id, e]));
 let scene = null;
@@ -204,8 +205,92 @@ function initTickers() {
     const half = items.map(t => `<span>${esc(t)}</span>`).join('');
     el.innerHTML = half + half;         // two identical halves = seamless loop
   };
-  fill($('#ticker'), ['Registrations open', ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'Register now']);
-  fill($('#ticker2'), ['Insert coin', 'Player 1 ready?', ...SITE.events.map(e => e.name), 'High score awaits', SITE.dateLabel]);
+  fill($('#ticker'), ["That's a wrap", ...SITE.events.map(e => e.kind), SITE.dateLabel, SITE.host, 'GG to every player']);
+  fill($('#ticker2'), ['GG', 'Thanks for playing', ...SITE.events.map(e => e.name), 'See you next year', SITE.dateLabel]);
+}
+
+/* ==========================================================================
+   WINNERS: two podiums (the overall championship and Hack Quest), then a
+   scoreboard per category. Everything comes from SITE.results in data.js.
+   ========================================================================== */
+const PLACES = [['1st', 'trophy'], ['2nd', 'trophySilver'], ['3rd', 'trophyBronze']];
+
+function initWinners() {
+  const R = SITE.results, section = $('#winners');
+  if (!R) { section.hidden = true; return; }
+  const place = v => (typeof v === 'string' ? { name: v.trim() } : { ...v });
+  const places = list => (list || []).map(place);
+  const overall = places(R.overall);
+  const results = Object.fromEntries(SITE.events.map(e => [e.id, places(R.events[e.id])]));
+  const hack = eventById['hack-quest'];
+
+  const all = [overall, ...Object.values(results)].flat();
+  const known = all.filter(p => p.name).length;
+  $('#win-sub').textContent = known === all.length ? 'Two days, 18 games, and these are the names on top.'
+    : known ? 'The names on top so far. The rest go up as they are announced.'
+      : 'The last scores are being counted. Winners go up here as they are announced.';
+
+  const details = p => [
+    p.from && `<span class="w-from">${esc(p.from)}</span>`,
+    p.players?.length && `<span class="w-players">${p.players.map(esc).join(', ')}</span>`,
+    p.points && `<span class="w-points">${Number(p.points).toLocaleString('en-IN')} pts</span>`,
+  ].filter(Boolean).join('');
+  // a name with a secret behind it carries its id (winner-eggs.js)
+  const egg = id => (id ? ` data-egg="${id}"` : '');
+  const nameOf = (p, ev) => (p.name ? `<b class="w-name"${egg(eggFor(p, ev))}>${esc(p.name)}</b>${details(p)}` : '<b class="w-name is-tba">To be announced</b>');
+
+  const podium = ({ id, title, note, color, titles, list }) => `
+    <article class="podium frame" id="podium-${id}" data-rv style="--c:${color}">
+      <header class="pod-head"><h3>${esc(title)}</h3><p>${esc(note)}</p></header>
+      <ol class="pod-steps" data-n="${list.length}">
+        ${list.map((p, i) => `
+          <li class="pod-step p${i + 1}">
+            <div class="pod-who">
+              ${i ? '' : '<span class="pod-rays" aria-hidden="true"></span>'}
+              <i class="pod-cup" aria-hidden="true" style="background-image:url('${spriteURL(PLACES[i][1], 8)}')"></i>
+              <span class="pod-title">${esc(titles[i])}</span>
+              ${nameOf(p)}
+            </div>
+            <span class="pod-block" aria-hidden="true">${i + 1}</span>
+          </li>`).join('')}
+      </ol>
+    </article>`;
+
+  $('#podiums').innerHTML = podium({
+    id: 'overall', title: 'Overall championship', note: 'The colleges that topped the InfoFest 2026 tally',
+    color: '#F5E611', titles: ['Overall winner', 'Overall runner-up', 'Third place'], list: overall,
+  }) + podium({
+    id: 'hack', title: hack.name, note: `${hack.kind} · ${hack.prize} prize pool`,
+    color: hack.color, titles: ['Winner', 'Runner-up', 'Third place'], list: results[hack.id],
+  });
+
+  $('#boards').innerHTML = SITE.categories.map(c => {
+    const evs = SITE.events.filter(e => e.category === c.id && e.id !== hack.id);
+    return `
+    <section class="board" data-rv style="--c:${c.color}">
+      <h3 class="board-title">${esc(c.name)}</h3>
+      <ul>
+        ${evs.map(e => `
+          <li class="board-row" style="--e:${e.color}">
+            <div class="board-ev">${icon(e.icon)}<div><h4>${esc(e.name)}</h4><p>${esc(e.kind)}</p></div></div>
+            <ol class="board-places">
+              ${results[e.id].map((p, i) => `<li class="p${i + 1}"><span class="board-rank">${PLACES[i][0]}</span><div>${nameOf(p, e.id)}</div></li>`).join('') || '<li class="is-none"><b class="w-name is-tba" data-egg="robot">No winner</b></li>'}
+            </ol>
+          </li>`).join('')}
+      </ul>
+    </section>`;
+  }).join('');
+
+  initWinnerEggs(section);
+
+  // the champions get their confetti once per visit, when the podium comes into view
+  if (!overall[0]?.name || reduced) return;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    fx.confetti(150);
+  }, { threshold: 0.5 });
+  io.observe($('#podium-overall'));
 }
 
 /* ==========================================================================
@@ -1125,6 +1210,7 @@ initCore();
 initHero();
 initCountdown();
 initTickers();
+initWinners();
 initAbout();
 initPoints();
 initEvents();

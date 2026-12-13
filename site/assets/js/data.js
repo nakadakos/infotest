@@ -15,6 +15,17 @@
    tools/make_qr.py, or the printed QR codes will point at the old form.
    ========================================================================== */
 
+/* The college teams in the results below: the arcade name each college was
+   given for the fest, and the college itself. */
+const TEAMS = {
+  glitchMatrix: { name: "Glitch Matrix", from: "Goa College of Engineering" },
+  spaceInvaders: { name: "Space Invaders", from: "Dnyanprassarak Mandal's College and Research Centre" },
+  sonicSurge: { name: "Sonic Surge", from: "Parul University Goa" },
+  cyberPulse: { name: "Cyber Pulse", from: "St Xavier's College of Arts, Science and Commerce" },
+  comboBreakers: { name: "Combo Breakers", from: "Government College of Arts, Science and Commerce, Khandola" },
+  pixelPhantoms: { name: "Pixel Phantoms", from: "MES Vasant Joshi College of Arts and Commerce" },
+};
+
 export const SITE = {
   /* Shows a small "preview build" line in the footer. Set to false at launch. */
   preview: false,
@@ -1000,6 +1011,52 @@ export const SITE = {
       ],
     },
   ],
+
+  /* ------------------------------------------------------------------ */
+  /* RESULTS: "WINNERS"                                                  */
+  /* Each list runs first place, second place, and third if there is one. */
+  /* A place is a plain name, or the details to show under it:           */
+  /*   "Team Name"                                                       */
+  /*   { name: "Team Name", from: "College", players: ["A", "B"] }       */
+  /* The overall places are colleges, and can carry points: 4200.        */
+  /* Leave a place as "" and it reads "To be announced". An event with   */
+  /* only a winner lists just the one; [] reads "No winner".             */
+  /* ------------------------------------------------------------------ */
+  results: {
+    overall: [
+      { name: "Goa College of Engineering", from: "Glitch Matrix", points: 2830 },
+      { name: "Dnyanprassarak Mandal's College and Research Centre", from: "Space Invaders", points: 2480 },
+    ],
+    events: {
+      "hack-quest": [
+        { name: "Epitome", from: "Goa College of Engineering", points: 74.67 },
+        { name: "Tech Titans", from: "Dnyanprassarak Mandal's College and Research Centre", points: 68.34 },
+      ],
+      "turbo-code": [TEAMS.glitchMatrix, TEAMS.spaceInvaders],
+      "mind-over-model": [TEAMS.sonicSurge, TEAMS.cyberPulse],
+      "stage-zero": [TEAMS.glitchMatrix, TEAMS.sonicSurge],
+      "arcade-drift": [],
+      "capture-the-coin": [TEAMS.glitchMatrix, { name: "WeMaybeTrying", from: "RV College of Engineering, Bengaluru" }],
+      "pac-a-pitch": [TEAMS.sonicSurge, TEAMS.spaceInvaders],
+      "quizcade": [TEAMS.glitchMatrix, TEAMS.sonicSurge],
+      "coin-digger": [TEAMS.glitchMatrix, TEAMS.spaceInvaders],
+      "pixel-hunt": [TEAMS.spaceInvaders, TEAMS.sonicSurge],
+      "reel-rush": [TEAMS.spaceInvaders, TEAMS.pixelPhantoms],
+      "3d-level": [TEAMS.sonicSurge, TEAMS.comboBreakers],
+      "arcade-avatar": [TEAMS.spaceInvaders],
+      "hidden-stage": [TEAMS.spaceInvaders],
+      "sprite-flight": [TEAMS.cyberPulse],
+      "valorant": [
+        { name: "GGX", players: ["Shavan Arolkar", "Om Parab", "Yash Gomes", "Preetam Bhat", "Saish Phadte"] },
+        { name: "Radiants", players: ["Nash Gomes", "Karan Mahadik", "Cayden Dsouza", "Micheal Marottikal", "Rhys Remedios", "Reid Remedios (sub)"] },
+      ],
+      "fifa": ["Ashnoy", "Saish"],
+      "bgmi": [
+        { name: "Protest Boys", players: ["Rudra Tari", "Ganaraj Parab", "Badal Pun", "Omkar Lotlikar"] },
+        { name: "2welx", players: ["Welroy Anthony Cruz", "Parthiv Parsekar", "Yatiraj Bagkar", "Zicco Silveira"] },
+      ],
+    },
+  },
 
   /* ------------------------------------------------------------------ */
   /* VENUE                                                              */
