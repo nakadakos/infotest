@@ -1576,8 +1576,9 @@ export const SITE = {
   /* if it isn't here.                                                   */
   /* ------------------------------------------------------------------ */
   gallery: {
-    note: "Photos from past InfoFests. Pick a cartridge to load a year.",
+    note: "Photos from InfoFest 2026 and the years before it. Pick a cartridge to load a year.",
     years: [
+      { year: 2026, title: "InfoFest 2026", blurb: "" },
       { year: 2025, title: "InfoFest 2025", blurb: "" },
       { year: 2024, title: "InfoFest 2024", blurb: "" },
       { year: 2023, title: "InfoFest 2023", blurb: "" },

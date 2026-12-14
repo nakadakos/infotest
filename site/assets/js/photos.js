@@ -5,6 +5,400 @@
 
 /* Hall of Fame photos, by year */
 export const GALLERY = {
+  "2026": [
+    {
+      "src": "assets/img/gallery/2026/cover.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/cover.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/001.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/001.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/002.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/002.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/003.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/003.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/004.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/004.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/005.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/005.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/006.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/006.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/007.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/007.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/008.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/008.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/009.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/009.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/010.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/010.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/011.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/011.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/012.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/012.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/013.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/013.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/014.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/014.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/015.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/015.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/016.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/016.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/017.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/017.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/018.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/018.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/019.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/019.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/020.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/020.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/021.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/021.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/022.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/022.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/023.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/023.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/024.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/024.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/025.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/025.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/026.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/026.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/027.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/027.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/028.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/028.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/029.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/029.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/030.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/030.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/031.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/031.webp",
+      "w": 1067,
+      "h": 1600
+    },
+    {
+      "src": "assets/img/gallery/2026/032.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/032.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/033.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/033.webp",
+      "w": 1067,
+      "h": 1600
+    },
+    {
+      "src": "assets/img/gallery/2026/034.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/034.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/035.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/035.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/036.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/036.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/037.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/037.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/038.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/038.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/039.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/039.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/040.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/040.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/041.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/041.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/042.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/042.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/043.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/043.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/044.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/044.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/045.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/045.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/046.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/046.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/047.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/047.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/048.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/048.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/049.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/049.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/050.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/050.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/051.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/051.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/052.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/052.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/053.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/053.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/054.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/054.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/055.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/055.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/056.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/056.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/057.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/057.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/058.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/058.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/059.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/059.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/060-overall-runners-up.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/060-overall-runners-up.webp",
+      "w": 1600,
+      "h": 1067,
+      "caption": "Overall runners up"
+    },
+    {
+      "src": "assets/img/gallery/2026/061.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/061.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/062-overall-winners.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/062-overall-winners.webp",
+      "w": 1600,
+      "h": 1067,
+      "caption": "Overall winners"
+    },
+    {
+      "src": "assets/img/gallery/2026/063.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/063.webp",
+      "w": 1600,
+      "h": 1067
+    },
+    {
+      "src": "assets/img/gallery/2026/064.webp",
+      "thumb": "assets/img/gallery/2026/thumbs/064.webp",
+      "w": 1600,
+      "h": 1067
+    }
+  ],
   "2025": [
     {
       "src": "assets/img/gallery/2025/cover.webp",

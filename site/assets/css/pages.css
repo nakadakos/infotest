@@ -427,9 +427,9 @@
 .hof-stage { padding-top: clamp(4px, 1vw, 12px); --cart-w: clamp(78px, 22vw, 132px); --cart-h: calc(var(--cart-w) * 1.2); }
 
 /* ---------- the cartridge shelf: one cartridge per year ---------- */
-.carts { display: flex; justify-content: center; align-items: flex-end; gap: clamp(12px, 3vw, 28px); margin: 0 auto 14px; padding: 12px 4px 6px; overflow-x: auto; scrollbar-width: none; }
+.carts { display: flex; justify-content: safe center; align-items: flex-end; gap: clamp(8px, 2.4vw, 28px); margin: 0 auto 14px; padding: 12px 4px 6px; overflow-x: auto; scrollbar-width: none; }
 .carts::-webkit-scrollbar { display: none; }
-.carts .cart { position: relative; flex: 0 0 auto; width: var(--cart-w); transition: transform .18s steps(3), filter .18s; }
+.carts .cart { position: relative; flex: 0 1 auto; min-width: 70px; width: var(--cart-w); transition: transform .18s steps(3), filter .18s; }
 .carts .cart:hover { transform: translateY(-7px); }
 .carts .cart:focus-visible { outline-offset: 6px; }
 .cart-shell {

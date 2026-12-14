@@ -746,7 +746,7 @@ function initWarp() {
         <span class="cart" style="--c:${y.color};--i:${i}"><span class="cart-label"><b>${esc(y.year)}</b><small>${y.count ? `${y.count} pics` : 'Soon'}</small></span></span>`).join('')}
       </span>
       <span class="door-body">
-        <span class="door-kicker">Past fests</span>
+        <span class="door-kicker">Photo archive</span>
         <b class="door-title">Hall of Fame</b>
         <span class="door-copy">Photos from InfoFest ${years.map(y => esc(y.year)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span>
         <span class="btn btn-sm door-go">Enter<span class="btn-arrow" aria-hidden="true"></span></span>
